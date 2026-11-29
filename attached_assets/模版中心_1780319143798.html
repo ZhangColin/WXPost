@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI 自动排版公众号文章工具 - 模板与 AI 学习中心</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+  tailwind.config = {
+    darkMode: "class",
+    theme: {
+      extend: {
+        "colors": {
+                "outline": "#757684",
+                "on-secondary-container": "#596373",
+                "surface-card": "#FFFFFF",
+                "background": "#f8f9fb",
+                "on-error": "#ffffff",
+                "tertiary-container": "#005362",
+                "tertiary": "#003a46",
+                "on-primary-container": "#a8b8ff",
+                "tertiary-fixed-dim": "#4cd7f6",
+                "on-primary-fixed-variant": "#173bab",
+                "border-subtle": "#E5E7EB",
+                "surface-container-lowest": "#ffffff",
+                "secondary": "#555f6f",
+                "surface-container": "#edeef0",
+                "secondary-container": "#d6e0f3",
+                "on-primary-fixed": "#001453",
+                "surface-tint": "#3755c3",
+                "on-primary": "#ffffff",
+                "surface-bright": "#f8f9fb",
+                "primary": "#00288e",
+                "error-container": "#ffdad6",
+                "tertiary-fixed": "#acedff",
+                "surface-container-highest": "#e1e2e4",
+                "on-background": "#191c1e",
+                "surface-variant": "#e1e2e4",
+                "on-tertiary-fixed-variant": "#004e5c",
+                "on-secondary": "#ffffff",
+                "inverse-on-surface": "#f0f1f3",
+                "inverse-surface": "#2e3132",
+                "outline-variant": "#c4c5d5",
+                "on-secondary-fixed": "#121c2a",
+                "surface-container-high": "#e7e8ea",
+                "surface": "#f8f9fb",
+                "text-primary": "#111827",
+                "secondary-fixed-dim": "#bdc7d9",
+                "primary-container": "#1e40af",
+                "on-error-container": "#93000a",
+                "on-tertiary-fixed": "#001f26",
+                "on-tertiary": "#ffffff",
+                "error": "#ba1a1a",
+                "surface-dim": "#d9dadc",
+                "inverse-primary": "#b8c4ff",
+                "primary-fixed": "#dde1ff",
+                "on-tertiary-container": "#3cccea",
+                "surface-container-low": "#f3f4f6",
+                "on-surface": "#191c1e",
+                "on-surface-variant": "#444653",
+                "secondary-fixed": "#d9e3f6",
+                "on-secondary-fixed-variant": "#3d4756",
+                "primary-fixed-dim": "#b8c4ff",
+                "text-secondary": "#4B5563"
+        },
+        "borderRadius": {
+                "DEFAULT": "0.25rem",
+                "lg": "0.5rem",
+                "xl": "0.75rem",
+                "full": "9999px"
+        },
+        "spacing": {
+                "stack-sm": "8px",
+                "stack-lg": "32px",
+                "margin-page": "40px",
+                "stack-md": "16px",
+                "gutter": "24px",
+                "container-max-width": "1280px",
+                "unit": "4px"
+        },
+        "fontFamily": {
+                "headline-lg-mobile": [
+                        "Inter"
+                ],
+                "display-lg": [
+                        "Inter"
+                ],
+                "body-md": [
+                        "Inter"
+                ],
+                "headline-md": [
+                        "Inter"
+                ],
+                "headline-lg": [
+                        "Inter"
+                ],
+                "label-bold": [
+                        "Inter"
+                ],
+                "body-lg": [
+                        "Inter"
+                ]
+        },
+        "fontSize": {
+                "headline-lg-mobile": [
+                        "24px",
+                        {
+                                "lineHeight": "32px",
+                                "fontWeight": "600"
+                        }
+                ],
+                "display-lg": [
+                        "36px",
+                        {
+                                "lineHeight": "44px",
+                                "letterSpacing": "-0.02em",
+                                "fontWeight": "700"
+                        }
+                ],
+                "body-md": [
+                        "14px",
+                        {
+                                "lineHeight": "20px",
+                                "fontWeight": "400"
+                        }
+                ],
+                "headline-md": [
+                        "20px",
+                        {
+                                "lineHeight": "28px",
+                                "fontWeight": "600"
+                        }
+                ],
+                "headline-lg": [
+                        "28px",
+                        {
+                                "lineHeight": "36px",
+                                "letterSpacing": "-0.01em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "label-bold": [
+                        "12px",
+                        {
+                                "lineHeight": "16px",
+                                "letterSpacing": "0.05em",
+                                "fontWeight": "600"
+                        }
+                ],
+                "body-lg": [
+                        "16px",
+                        {
+                                "lineHeight": "24px",
+                                "fontWeight": "400"
+                        }
+                ]
+        }
+},
+    },
+  }
+</script>
+<style>
+  body {
+    background-color: theme('colors.background');
+    color: theme('colors.text-primary');
+  }
+  .glass-card {
+    background: rgba(255, 255, 255, 0.7);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid theme('colors.border-subtle');
+  }
+</style>
+</head>
+<body class="min-h-screen flex flex-col font-body-md text-body-md antialiased">
+<!-- TopNavBar -->
+<nav class="bg-surface dark:bg-inverse-surface border-b border-border-subtle dark:border-outline-variant docked full-width top-0 z-50 sticky transition-colors duration-200">
+<div class="flex justify-between items-center w-full px-margin-page py-stack-md mx-auto max-w-container-max-width">
+<!-- Brand & Navigation -->
+<div class="flex items-center gap-stack-lg">
+<a class="font-headline-lg text-headline-lg font-black text-primary dark:text-inverse-primary flex items-center gap-2" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">auto_awesome</span>
+          wxpost
+        </a>
+<div class="hidden md:flex items-center gap-stack-md">
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-on-surface-variant px-3 py-2 rounded-md active:scale-95 duration-100" href="#">产品</a>
+<a class="text-primary dark:text-primary-fixed font-bold border-b-2 border-primary px-3 py-2 active:scale-95 duration-100" href="#">教程</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-on-surface-variant px-3 py-2 rounded-md active:scale-95 duration-100" href="#">常见问题</a>
+</div>
+</div>
+<!-- Actions -->
+<div class="flex items-center gap-stack-md">
+<button class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-on-surface-variant p-2 rounded-full active:scale-95 duration-100">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low dark:hover:bg-on-surface-variant p-2 rounded-full active:scale-95 duration-100">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+</button>
+<button class="font-label-bold text-label-bold text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low px-4 py-2 rounded border border-border-subtle active:scale-95 duration-100">
+          载入示例
+        </button>
+<button class="font-label-bold text-label-bold bg-primary-container text-white px-4 py-2 rounded hover:brightness-95 active:scale-95 duration-100 shadow-sm">
+          打开公众号后台
+        </button>
+</div>
+</div>
+</nav>
+<div class="flex-1 flex w-full max-w-container-max-width mx-auto relative">
+<!-- SideNavBar -->
+<aside class="hidden md:flex flex-col h-[calc(100vh-73px)] p-stack-md border-r border-border-subtle bg-surface-container-low dark:bg-inverse-surface fixed left-0 top-[73px] w-[320px] shadow-sm z-40 transition-all duration-200 ease-in-out">
+<div class="mb-stack-lg px-2">
+<h2 class="font-headline-md text-headline-md font-bold text-primary">工作台</h2>
+<p class="text-on-surface-variant text-sm mt-1">AI 自动排版阶段</p>
+</div>
+<nav class="flex-1 space-y-2">
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-highest transition-colors hover:bg-surface-container dark:hover:bg-on-secondary-container font-label-bold text-label-bold group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">edit_note</span>
+<span>输入文章</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg bg-primary-container text-on-primary-container font-bold font-label-bold text-label-bold shadow-sm" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">psychology</span>
+<span>智能决策</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-highest transition-colors hover:bg-surface-container dark:hover:bg-on-secondary-container font-label-bold text-label-bold group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">star_rate</span>
+<span>AI 评分</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-2 rounded-lg text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-highest transition-colors hover:bg-surface-container dark:hover:bg-on-secondary-container font-label-bold text-label-bold group" href="#">
+<span class="material-symbols-outlined group-hover:text-primary">visibility</span>
+<span>预览预览</span>
+</a>
+</nav>
+<div class="mt-auto pt-stack-md border-t border-border-subtle">
+<button class="w-full bg-primary text-white font-label-bold text-label-bold py-3 rounded-lg shadow hover:brightness-110 active:scale-95 transition-all mb-4">
+          智能排版
+        </button>
+<div class="flex justify-around">
+<a class="flex flex-col items-center text-on-surface-variant hover:text-primary transition-colors text-xs gap-1" href="#">
+<span class="material-symbols-outlined text-sm">help</span>
+            帮助中心
+          </a>
+<a class="flex flex-col items-center text-on-surface-variant hover:text-primary transition-colors text-xs gap-1" href="#">
+<span class="material-symbols-outlined text-sm">feedback</span>
+            反馈建议
+          </a>
+</div>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="flex-1 md:ml-[320px] p-margin-page min-h-screen">
+<!-- Hero Header / AI Learning Center -->
+<section class="mb-stack-lg">
+<div class="glass-card rounded-xl p-stack-lg relative overflow-hidden shadow-[0px_4px_20px_rgba(0,0,0,0.05)] border border-border-subtle">
+<!-- Decorative Background Elements -->
+<div class="absolute -top-24 -right-24 w-64 h-64 bg-primary/10 rounded-full blur-3xl pointer-events-none"></div>
+<div class="absolute -bottom-24 -left-24 w-64 h-64 bg-tertiary-fixed-dim/20 rounded-full blur-3xl pointer-events-none"></div>
+<div class="relative z-10">
+<div class="flex items-start justify-between mb-stack-md">
+<div>
+<h1 class="font-display-lg text-display-lg text-primary mb-2">模板与 AI 学习中心</h1>
+<p class="text-text-secondary font-body-lg text-body-lg max-w-2xl">
+                  探索内置的精美排版模板，或通过提供参考文章链接，让 AI 深度学习并生成专属的自定义排版风格。整体版式，不只是配色。
+                </p>
+</div>
+<div class="bg-[#06B6D4]/10 text-[#06B6D4] px-4 py-2 rounded-full font-label-bold text-label-bold flex items-center gap-2 border border-[#06B6D4]/20 shadow-sm">
+<span class="material-symbols-outlined text-sm animate-pulse" style="font-variation-settings: 'FILL' 1;">psychology</span>
+                AI 状态检测中
+              </div>
+</div>
+<!-- AI Learning Input Area -->
+<div class="bg-surface-container-lowest border border-border-subtle rounded-lg p-stack-md shadow-sm mt-stack-lg">
+<h3 class="font-headline-md text-headline-md text-text-primary mb-4 flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">model_training</span>
+                AI 学习参考文章模板
+              </h3>
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-gutter">
+<div class="space-y-4">
+<div>
+<label class="block text-sm font-medium text-text-secondary mb-1">模板名称</label>
+<input class="w-full border-border-subtle rounded-md focus:ring-2 focus:ring-[#06B6D4] focus:border-[#06B6D4] transition-all bg-surface px-4 py-2 text-text-primary placeholder:text-outline-variant outline-none" placeholder="例如：品牌采访风" type="text"/>
+</div>
+<div>
+<label class="block text-sm font-medium text-text-secondary mb-1">参考文章 URL</label>
+<div class="flex gap-2">
+<input class="flex-1 border-border-subtle rounded-md focus:ring-2 focus:ring-[#06B6D4] focus:border-[#06B6D4] transition-all bg-surface px-4 py-2 text-text-primary placeholder:text-outline-variant outline-none" placeholder="https://example.com/article.html" type="url"/>
+<button class="bg-surface-container text-text-primary px-4 py-2 rounded-md hover:bg-surface-container-high transition-colors border border-border-subtle font-medium text-sm whitespace-nowrap">
+                        抓取 URL
+                      </button>
+</div>
+</div>
+<p class="text-xs text-text-secondary flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">info</span>
+                    输入优质文章链接，AI 将自动分析其排版气场、段落层次与色彩搭配。
+                  </p>
+</div>
+<div class="flex flex-col h-full">
+<label class="block text-sm font-medium text-text-secondary mb-1">直接粘贴已排版文章富文本 / HTML</label>
+<textarea class="w-full flex-1 border-border-subtle rounded-md focus:ring-2 focus:ring-[#06B6D4] focus:border-[#06B6D4] transition-all bg-surface p-4 text-text-primary placeholder:text-outline-variant outline-none resize-none min-h-[120px]" placeholder="从已排版文章页面或编辑器中复制内容，直接粘贴到这里。
+这里会自动保存粘贴富文本转换出的 HTML，也可以手动粘贴 HTML。"></textarea>
+<div class="flex justify-end gap-2 mt-3">
+<button class="bg-surface-container text-text-primary px-4 py-2 rounded-md hover:bg-surface-container-high transition-colors border border-border-subtle font-medium text-sm">
+                      上传文件
+                    </button>
+<button class="bg-primary text-white px-6 py-2 rounded-md hover:bg-primary-container transition-colors shadow-sm font-medium text-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">auto_fix_high</span>
+                      学习为模板
+                    </button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Template Gallery Section -->
+<section>
+<div class="flex items-center justify-between mb-stack-md pb-4 border-b border-border-subtle">
+<div class="flex items-center gap-4">
+<h2 class="font-headline-lg text-headline-lg text-text-primary">模板库</h2>
+<span class="bg-surface-container-high text-on-surface-variant text-xs px-2 py-1 rounded-full font-medium">27/27 套模板</span>
+</div>
+<!-- Filters & Search -->
+<div class="flex items-center gap-stack-sm flex-wrap">
+<div class="relative">
+<span class="material-symbols-outlined absolute left-3 top-1/2 -translate-y-1/2 text-outline-variant text-sm">search</span>
+<input class="pl-9 pr-4 py-2 border border-border-subtle rounded-full bg-surface-card focus:ring-2 focus:ring-[#06B6D4] focus:border-[#06B6D4] text-sm w-48 transition-all outline-none" placeholder="查找模板" type="text"/>
+</div>
+<select class="border border-border-subtle rounded-full bg-surface-card px-4 py-2 text-sm text-text-primary focus:ring-2 focus:ring-[#06B6D4] focus:border-[#06B6D4] outline-none cursor-pointer">
+<option>全部风格</option>
+<option>科技</option>
+<option>商业</option>
+<option>人文</option>
+<option>活动</option>
+</select>
+<select class="border border-border-subtle rounded-full bg-surface-card px-4 py-2 text-sm text-text-primary focus:ring-2 focus:ring-[#06B6D4] focus:border-[#06B6D4] outline-none cursor-pointer">
+<option>全部来源</option>
+<option>内置</option>
+<option>自定义/学习</option>
+</select>
+</div>
+</div>
+<!-- Bento Grid Template Cards -->
+<div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-gutter">
+<!-- Card 1 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle overflow-hidden shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:shadow-[0px_10px_30px_rgba(0,0,0,0.1)] transition-all duration-300 group flex flex-col h-full">
+<div class="h-32 bg-surface-container-lowest p-4 border-b border-border-subtle flex items-end relative overflow-hidden">
+<div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-primary via-transparent to-transparent"></div>
+<div class="flex gap-2 relative z-10">
+<div class="w-6 h-6 rounded-full bg-[#1E3A8A] shadow-sm border border-white/20"></div>
+<div class="w-6 h-6 rounded-full bg-[#3B82F6] shadow-sm border border-white/20"></div>
+<div class="w-6 h-6 rounded-full bg-[#111827] shadow-sm border border-white/20"></div>
+</div>
+<span class="absolute top-4 right-4 text-xs font-medium text-text-secondary bg-surface px-2 py-1 rounded border border-border-subtle">内置</span>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-headline-md text-headline-md font-bold text-text-primary">深度研究蓝墨</h3>
+<span class="text-xs bg-surface-container-highest text-secondary px-2 py-1 rounded">商业洞察</span>
+</div>
+<p class="text-text-secondary text-sm mb-6 flex-1 line-clamp-3">适合调研、趋势、复盘和长文洞察，层级克制，阅读可信度高。强调逻辑性和数据的呈现。</p>
+<div class="flex items-center justify-between mt-auto">
+<button class="bg-surface text-text-primary border border-border-subtle px-4 py-1.5 rounded-md text-sm font-medium hover:bg-surface-container-high transition-colors">
+                  预览
+                </button>
+<button class="bg-primary text-white px-5 py-1.5 rounded-md text-sm font-medium hover:bg-primary-container transition-colors shadow-sm flex items-center gap-1">
+                  使用
+                  <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle overflow-hidden shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:shadow-[0px_10px_30px_rgba(0,0,0,0.1)] transition-all duration-300 group flex flex-col h-full ring-2 ring-primary/20">
+<div class="h-32 bg-surface-container-lowest p-4 border-b border-border-subtle flex items-end relative overflow-hidden">
+<div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-[#06B6D4] via-transparent to-transparent"></div>
+<div class="flex gap-2 relative z-10">
+<div class="w-6 h-6 rounded-full bg-[#06B6D4] shadow-sm border border-white/20"></div>
+<div class="w-6 h-6 rounded-full bg-[#0F172A] shadow-sm border border-white/20"></div>
+<div class="w-6 h-6 rounded-full bg-[#64748B] shadow-sm border border-white/20"></div>
+</div>
+<span class="absolute top-4 right-4 text-xs font-medium text-text-secondary bg-surface px-2 py-1 rounded border border-border-subtle">内置</span>
+<div class="absolute top-4 left-4 bg-[#06B6D4] text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-sm">当前应用</div>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-headline-md text-headline-md font-bold text-text-primary">科技极简荧绿</h3>
+<span class="text-xs bg-surface-container-highest text-secondary px-2 py-1 rounded">科技前沿</span>
+</div>
+<p class="text-text-secondary text-sm mb-6 flex-1 line-clamp-3">适合 AI、工程、工具、代码和产品技术文章，信息密度更高。采用等宽字体点缀，强调前沿感。</p>
+<div class="flex items-center justify-between mt-auto">
+<button class="bg-surface text-text-primary border border-border-subtle px-4 py-1.5 rounded-md text-sm font-medium hover:bg-surface-container-high transition-colors">
+                  预览
+                </button>
+<button class="bg-surface-container-high text-secondary px-5 py-1.5 rounded-md text-sm font-medium cursor-not-allowed flex items-center gap-1 opacity-70">
+                  已使用
+                  <span class="material-symbols-outlined text-[16px]">check</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle overflow-hidden shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:shadow-[0px_10px_30px_rgba(0,0,0,0.1)] transition-all duration-300 group flex flex-col h-full">
+<div class="h-32 bg-surface-container-lowest p-4 border-b border-border-subtle flex items-end relative overflow-hidden">
+<div class="absolute inset-0 opacity-10 bg-[radial-gradient(circle_at_top_right,_var(--tw-gradient-stops))] from-[#B45309] via-transparent to-transparent"></div>
+<div class="flex gap-2 relative z-10">
+<div class="w-6 h-6 rounded-full bg-[#B45309] shadow-sm border border-white/20"></div>
+<div class="w-6 h-6 rounded-full bg-[#FDE68A] shadow-sm border border-white/20"></div>
+<div class="w-6 h-6 rounded-full bg-[#4B5563] shadow-sm border border-white/20"></div>
+</div>
+<span class="absolute top-4 right-4 text-xs font-medium text-text-secondary bg-surface px-2 py-1 rounded border border-border-subtle flex items-center gap-1">
+<span class="material-symbols-outlined text-[14px]">psychology</span> AI 学习
+               </span>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<div class="flex justify-between items-start mb-2">
+<h3 class="font-headline-md text-headline-md font-bold text-text-primary">品牌故事香槟</h3>
+<span class="text-xs bg-surface-container-highest text-secondary px-2 py-1 rounded">人文访谈</span>
+</div>
+<p class="text-text-secondary text-sm mb-6 flex-1 line-clamp-3">适合品牌故事，用户案例、人物访谈，柔和但有识别度。大面积留白与精巧的引言样式排版。</p>
+<div class="flex items-center justify-between mt-auto">
+<button class="bg-surface text-text-primary border border-border-subtle px-4 py-1.5 rounded-md text-sm font-medium hover:bg-surface-container-high transition-colors">
+                  预览
+                </button>
+<button class="bg-primary text-white px-5 py-1.5 rounded-md text-sm font-medium hover:bg-primary-container transition-colors shadow-sm flex items-center gap-1">
+                  使用
+                  <span class="material-symbols-outlined text-[16px]">arrow_forward</span>
+</button>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-card rounded-xl border border-border-subtle overflow-hidden shadow-[0px_4px_20px_rgba(0,0,0,0.05)] hover:shadow-[0px_10px_30px_rgba(0,0,0,0.1)] transition-all duration-300 group flex flex-col h-full border-dashed">
+<div class="flex-1 flex flex-col items-center justify-center p-8 text-center bg-surface-container-lowest/50 hover:bg-surface-container-lowest transition-colors cursor-pointer">
+<div class="w-16 h-16 rounded-full bg-surface-container-high flex items-center justify-center mb-4 text-outline-variant group-hover:text-primary transition-colors">
+<span class="material-symbols-outlined text-3xl">add</span>
+</div>
+<h3 class="font-headline-md text-headline-md font-bold text-text-primary mb-2">创建自定义模板</h3>
+<p class="text-text-secondary text-sm">通过顶部区域输入参考文章链接，让 AI 为你专属定制新的排版风格。</p>
+</div>
+</div>
+</div>
+</section>
+</main>
+</div>
+<!-- Footer -->
+<footer class="bg-surface dark:bg-inverse-surface full-width py-stack-lg border-t border-border-subtle mt-stack-lg">
+<div class="flex flex-col items-center justify-center gap-stack-md w-full px-margin-page mx-auto max-w-container-max-width">
+<div class="font-headline-md text-headline-md text-on-surface font-bold flex items-center gap-2">
+<span class="material-symbols-outlined">auto_awesome</span> wxpost
+      </div>
+<div class="flex gap-6">
+<a class="text-on-secondary-container hover:text-primary transition-colors text-sm" href="#">关于我们</a>
+<a class="text-on-secondary-container hover:text-primary transition-colors text-sm" href="#">使用协议</a>
+<a class="text-on-secondary-container hover:text-primary transition-colors text-sm" href="#">隐私政策</a>
+<a class="text-on-secondary-container hover:text-primary transition-colors text-sm" href="#">联系我们</a>
+</div>
+<p class="text-on-surface-variant dark:text-surface-variant font-body-md text-body-md text-sm mt-4">
+        © 2024 wxpost AI. All rights reserved.
+      </p>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI自动排版公众号文章工具｜自备API Key｜微信公众号富媒体排版 Agent — wxpost</title>
+  <meta name="description" content="wxpost 是一款面向微信公众号运营者的 AI 自动排版工具，支持用户自备 API Key，将文章自动生成适合公众号后台粘贴的富媒体排版，强调本地优先、无广告干扰、无强制充值、微信兼容预览。" />
+  <link rel="canonical" href="https://wxpost.aieducenter.com/" />
+  <meta property="og:title" content="AI自动排版公众号文章工具 — wxpost" />
+  <meta property="og:description" content="自备 API Key，无广告干扰，一键生成可复制到微信公众号后台的富媒体排版。支持 OpenAI、DeepSeek、通义千问、豆包等大模型。" />
+  <meta property="og:url" content="https://wxpost.aieducenter.com/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://wxpost.aieducenter.com/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="AI自动排版公众号文章工具 — wxpost" />
+  <meta name="twitter:description" content="自备 API Key，无广告干扰，一键生成可复制到微信公众号后台的富媒体排版。" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00288e", "on-primary": "#ffffff", "primary-container": "#1e40af",
+            "primary-fixed": "#dde1ff", "primary-fixed-dim": "#b8c4ff",
+            "surface-tint": "#3755c3", "surface": "#f8f9fb", "surface-card": "#FFFFFF",
+            "surface-container-low": "#f3f4f6", "surface-container": "#edeef0",
+            "surface-container-high": "#e7e8ea", "surface-container-highest": "#e1e2e4",
+            "surface-container-lowest": "#ffffff", "on-surface": "#191c1e",
+            "on-surface-variant": "#444653", "border-subtle": "#E5E7EB",
+            "on-secondary-container": "#596373", "secondary-container": "#d6e0f3",
+            "tertiary-fixed-dim": "#4cd7f6", "on-primary-fixed": "#001453",
+            "background": "#f8f9fb",
+          },
+          fontFamily: { sans: ["Inter", "PingFang SC", "Microsoft YaHei", "sans-serif"] },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', 'PingFang SC', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+  </style>
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "SoftwareApplication",
+        "name": "wxpost AI自动排版公众号文章工具",
+        "applicationCategory": "BusinessApplication",
+        "operatingSystem": "Web",
+        "url": "https://wxpost.aieducenter.com/",
+        "description": "一款面向微信公众号运营者的 AI 自动排版工具，支持用户自备 API Key，将文章正文生成适合公众号后台粘贴的富媒体排版。强调本地优先、无广告干扰、无强制充值和微信兼容预览。",
+        "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY" }
+      }
+    ]
+  }
+  </script>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col">
+
+  <!-- Nav -->
+  <nav class="bg-surface border-b border-border-subtle sticky top-0 z-50">
+    <div class="flex justify-between items-center w-full px-10 py-4 mx-auto max-w-[1280px]">
+      <div class="flex items-center gap-6">
+        <a href="/" class="font-black text-2xl text-primary flex items-center gap-2">
+          <span id="navLogoIcon" class="material-symbols-outlined text-3xl" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
+          <img id="navLogoImg" src="" alt="Logo" style="display:none;height:32px;width:auto;object-fit:contain;border-radius:4px;" />
+          <span id="navSiteNameText">wxpost</span>
+        </a>
+        <div class="hidden md:flex gap-1">
+          <a href="/" class="text-primary font-bold border-b-2 border-primary pb-1 px-3 py-2 text-sm">产品</a>
+          <a href="/guide/wechat-ai-layout" class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors px-3 py-2 rounded text-sm">教程</a>
+          <a href="/faq" class="text-on-surface-variant hover:text-primary hover:bg-surface-container-low transition-colors px-3 py-2 rounded text-sm">常见问题</a>
+          <a href="/showcase" class="text-on-surface font-bold hover:text-primary hover:bg-surface-container-low transition-colors px-3 py-2 rounded text-sm">成功案例</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-3">
+        <a href="/showcase" class="bg-primary text-on-primary hover:bg-primary-container transition-colors px-4 py-2 rounded-lg text-sm shadow-sm">成功案例</a>
+      </div>
+    </div>
+  </nav>
+
+  <main class="flex-grow flex flex-col items-center w-full">
+
+    <!-- Hero -->
+    <section class="w-full bg-surface-card border-b border-border-subtle py-20 px-10 flex flex-col items-center justify-center text-center relative overflow-hidden">
+      <div class="absolute inset-0 bg-gradient-to-b from-surface-container-lowest to-surface-container-low opacity-50 z-0"></div>
+      <div class="max-w-3xl z-10 space-y-8">
+        <h1 class="text-[36px] leading-[44px] font-bold tracking-tight text-primary">
+          AI 赋能内容，让排版回归创作本真
+        </h1>
+        <p class="text-base leading-6 text-on-surface-variant max-w-2xl mx-auto">
+          wxpost 是一款面向微信公众号运营者的 AI 自动排版工具。将文章正文自动转换为适合微信公众号后台粘贴的富媒体排版。强调本地优先、无广告干扰、内容驱动排版。
+        </p>
+        <div class="flex justify-center gap-4 pt-2">
+          <a href="/app" class="bg-primary text-on-primary text-lg font-semibold px-8 py-3 rounded-lg hover:bg-primary-container transition-colors shadow-sm active:scale-95 duration-100">
+            立即开始排版
+          </a>
+          <a href="/guide/wechat-ai-layout" class="bg-surface text-primary border border-primary text-lg font-semibold px-8 py-3 rounded-lg hover:bg-surface-container-low transition-colors active:scale-95 duration-100">
+            查看教程
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Features Bento -->
+    <section class="w-full max-w-[1280px] px-10 py-20">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div class="bg-surface-card border border-border-subtle rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col gap-4">
+          <div class="bg-[#4cd7f6] text-[#001f26] p-3 rounded-lg inline-flex items-center justify-center w-12 h-12">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">psychology</span>
+          </div>
+          <h3 class="text-xl font-semibold text-on-surface">AI 智能决策</h3>
+          <p class="text-sm text-on-surface-variant flex-grow leading-5">AI 决策 + 本地渲染双引擎，自动识别标题、金句、要点与段落层级。</p>
+        </div>
+        <div class="bg-surface-card border border-border-subtle rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col gap-4">
+          <div class="bg-secondary-container text-on-secondary-container p-3 rounded-lg inline-flex items-center justify-center w-12 h-12">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">shield_lock</span>
+          </div>
+          <h3 class="text-xl font-semibold text-on-surface">本地隐私优先</h3>
+          <p class="text-sm text-on-surface-variant flex-grow leading-5">自备 API Key，支持 OpenAI、DeepSeek、通义千问等。数据留在本地，安全可控。</p>
+        </div>
+        <div class="bg-surface-card border border-border-subtle rounded-xl p-8 shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col gap-4">
+          <div class="bg-primary-fixed text-on-primary-fixed p-3 rounded-lg inline-flex items-center justify-center w-12 h-12">
+            <span class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">dashboard_customize</span>
+          </div>
+          <h3 class="text-xl font-semibold text-on-surface">多模板支持</h3>
+          <p class="text-sm text-on-surface-variant flex-grow leading-5">模板库 + AI 学习参考文章生成自定义模板，整体版式不只是配色。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Advantage -->
+    <section class="w-full bg-surface-container-low border-y border-border-subtle py-20 px-10 flex flex-col items-center justify-center">
+      <div class="max-w-4xl text-center space-y-8">
+        <h2 class="text-[36px] leading-[44px] font-bold tracking-tight text-on-surface">
+          告别手动调整，一键适配微信公众号
+        </h2>
+        <p class="text-base leading-6 text-on-surface-variant max-w-2xl mx-auto">
+          专为微信公众号排版设计，提供所见即所得的微信兼容预览，复制富文本后可无缝粘贴至官方后台。
+        </p>
+        <div class="flex flex-wrap justify-center gap-4">
+          <div class="flex items-center gap-2 text-on-surface-variant bg-surface-card px-4 py-2 rounded-full border border-border-subtle shadow-sm">
+            <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1;">check_circle</span>
+            <span class="text-xs font-semibold tracking-wide">微信兼容预览</span>
+          </div>
+          <div class="flex items-center gap-2 text-on-surface-variant bg-surface-card px-4 py-2 rounded-full border border-border-subtle shadow-sm">
+            <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1;">check_circle</span>
+            <span class="text-xs font-semibold tracking-wide">一键复制富文本</span>
+          </div>
+          <div class="flex items-center gap-2 text-on-surface-variant bg-surface-card px-4 py-2 rounded-full border border-border-subtle shadow-sm">
+            <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1;">check_circle</span>
+            <span class="text-xs font-semibold tracking-wide">图片排版支持</span>
+          </div>
+          <div class="flex items-center gap-2 text-on-surface-variant bg-surface-card px-4 py-2 rounded-full border border-border-subtle shadow-sm">
+            <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1;">check_circle</span>
+            <span class="text-xs font-semibold tracking-wide">AI 排版质量评分</span>
+          </div>
+          <div class="flex items-center gap-2 text-on-surface-variant bg-surface-card px-4 py-2 rounded-full border border-border-subtle shadow-sm">
+            <span class="material-symbols-outlined text-primary text-lg" style="font-variation-settings:'FILL' 1;">check_circle</span>
+            <span class="text-xs font-semibold tracking-wide">无需注册免费使用</span>
+          </div>
+        </div>
+        <div class="pt-4">
+          <a href="/app" class="inline-block bg-primary text-on-primary text-lg font-semibold px-10 py-3 rounded-lg hover:bg-primary-container transition-colors shadow-sm">
+            免费开始使用
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- GEO links -->
+    <section class="w-full max-w-[1280px] px-10 py-12">
+      <nav class="flex flex-wrap justify-center gap-4 text-sm text-on-surface-variant" aria-label="站内导航">
+        <a href="/guide/wechat-ai-layout" class="hover:text-primary transition-colors">使用教程</a>
+        <span class="text-border-subtle">·</span>
+        <a href="/faq" class="hover:text-primary transition-colors">常见问题</a>
+        <span class="text-border-subtle">·</span>
+        <a href="/compare/135-editor-alternative" class="hover:text-primary transition-colors">135编辑器替代方案</a>
+        <span class="text-border-subtle">·</span>
+        <a href="/compare/wechat-editor-tools" class="hover:text-primary transition-colors">公众号工具对比</a>
+        <span class="text-border-subtle">·</span>
+        <a href="/privacy/byok-local-first" class="hover:text-primary transition-colors">隐私与API Key说明</a>
+        <span class="text-border-subtle">·</span>
+        <a href="/cases/ai-education-wechat-layout" class="hover:text-primary transition-colors">使用案例</a>
+      </nav>
+    </section>
+
+  </main>
+
+  <!-- Footer -->
+  <footer class="bg-surface border-t border-border-subtle py-8">
+    <div class="flex flex-col items-center gap-4 w-full px-10 mx-auto max-w-[1280px]">
+      <div class="text-xl font-bold text-on-surface flex items-center gap-2">
+        <span id="footerLogoIcon" class="material-symbols-outlined" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
+        <img id="footerLogoImg" src="" alt="Logo" style="display:none;height:28px;width:auto;object-fit:contain;" />
+        <span id="footerSiteName">wxpost</span>
+      </div>
+      <div class="flex gap-6 text-sm">
+        <a href="/privacy/byok-local-first" class="text-on-secondary-container hover:text-primary transition-colors">隐私政策</a>
+        <a href="/faq" class="text-on-secondary-container hover:text-primary transition-colors">常见问题</a>
+        <a href="/guide/wechat-ai-layout" class="text-on-secondary-container hover:text-primary transition-colors">使用教程</a>
+        <a href="/cases/ai-education-wechat-layout" class="text-on-secondary-container hover:text-primary transition-colors">使用案例</a>
+      </div>
+      <p id="footerCopyright" class="text-sm text-on-surface-variant">© 2024 wxpost AI. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    fetch('/api/site-config').then(r => r.json()).then(cfg => {
+      if (cfg.siteName) {
+        ['navSiteNameText', 'footerSiteName'].forEach(id => {
+          const el = document.getElementById(id); if (el) el.textContent = cfg.siteName;
+        });
+        document.title = document.title.replace(/wxpost/g, cfg.siteName);
+      }
+      if (cfg.footerText) {
+        const el = document.getElementById('footerCopyright');
+        if (el) el.textContent = cfg.footerText;
+      }
+      if (cfg.logoUrl) {
+        [['navLogoImg','navLogoIcon'], ['footerLogoImg','footerLogoIcon']].forEach(([imgId, iconId]) => {
+          const img = document.getElementById(imgId);
+          const icon = document.getElementById(iconId);
+          if (img) { img.src = cfg.logoUrl; img.style.display = ''; }
+          if (icon) icon.style.display = 'none';
+        });
+      }
+    }).catch(() => {});
+  </script>
+</body>
+</html>

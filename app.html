@@ -1,0 +1,1197 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AI自动排版公众号文章工具 — wxpost 工作台</title>
+  <meta name="description" content="wxpost 工作台：粘贴文章标题与正文，AI 自动选择模板、生成内联样式 HTML，一键复制到微信公众号后台。支持自备 API Key、AI 评分、模板学习。" />
+  <link rel="canonical" href="https://wxpost.aieducenter.com/app.html" />
+  <meta property="og:title" content="AI自动排版公众号文章工具 — wxpost 工作台" />
+  <meta property="og:description" content="粘贴文章，AI 自动排版，一键复制到微信公众号后台。支持 OpenAI、DeepSeek、通义千问等大模型。" />
+  <meta property="og:url" content="https://wxpost.aieducenter.com/app.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="https://wxpost.aieducenter.com/og-cover.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00288e", "on-primary": "#ffffff",
+            "primary-container": "#1e40af", "primary-fixed": "#dde1ff",
+            "primary-fixed-dim": "#b8c4ff", "on-primary-container": "#a8b8ff",
+            "on-primary-fixed": "#001453", "surface-tint": "#3755c3",
+            "surface": "#f8f9fb", "surface-card": "#FFFFFF",
+            "surface-container-low": "#f3f4f6", "surface-container": "#edeef0",
+            "surface-container-high": "#e7e8ea", "surface-container-highest": "#e1e2e4",
+            "surface-container-lowest": "#ffffff", "surface-bright": "#f8f9fb",
+            "on-surface": "#191c1e", "on-surface-variant": "#444653",
+            "border-subtle": "#E5E7EB", "outline": "#757684",
+            "outline-variant": "#c4c5d5", "background": "#f8f9fb",
+            "secondary-container": "#d6e0f3", "on-secondary-container": "#596373",
+            "tertiary-fixed-dim": "#4cd7f6", "on-tertiary-fixed": "#001f26",
+          },
+          fontFamily: { sans: ["Inter", "PingFang SC", "Microsoft YaHei", "sans-serif"] },
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Reset body from styles.css to allow Tailwind to control layout */
+    html, body { height: 100%; overflow: hidden; margin: 0; }
+    body {
+      background: #f8f9fb !important;
+      font-family: 'Inter', 'PingFang SC', 'Microsoft YaHei', Arial, sans-serif;
+      display: flex;
+      flex-direction: column;
+    }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+    /* ── Settings modal (two-tab side panel) ────────────────────── */
+    .settings-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      display: none;
+      pointer-events: none;
+    }
+    .settings-modal.open { display: block; pointer-events: auto; }
+    .settings-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.35);
+      cursor: pointer;
+    }
+    .settings-panel {
+      position: absolute;
+      top: 0; right: 0;
+      width: 480px;
+      max-width: 96vw;
+      height: 100%;
+      background: #fff;
+      border-left: 1px solid #E5E7EB;
+      box-shadow: -4px 0 24px rgba(0,0,0,0.10);
+      display: flex;
+      flex-direction: column;
+      pointer-events: auto;
+    }
+    .settings-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px 0 8px;
+      border-bottom: 1px solid #E5E7EB;
+      flex-shrink: 0;
+    }
+    .stab-nav { display: flex; }
+    .stab-btn {
+      padding: 14px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      color: #444653;
+      cursor: pointer;
+      background: none;
+      border: none;
+      border-bottom: 2px solid transparent;
+      transition: color 0.12s, border-color 0.12s;
+      white-space: nowrap;
+    }
+    .stab-btn:hover { color: #00288e; }
+    .stab-btn.stab-active { color: #00288e; border-bottom-color: #00288e; }
+    .settings-close {
+      padding: 6px;
+      color: #444653;
+      background: none;
+      border: none;
+      cursor: pointer;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+    .settings-close:hover { background: #f3f4f6; }
+    .stab-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 24px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .stab-content .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .stab-content .field > span {
+      font-weight: 600;
+      color: #444653;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .stab-content input,
+    .stab-content select,
+    .stab-content textarea {
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: #f8f9fb;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .stab-content input:focus,
+    .stab-content select:focus,
+    .stab-content textarea:focus { border-color: #00288e; }
+    .stab-content .learner-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .stab-content .hint {
+      font-size: 12px;
+      color: #757684;
+      margin: 0;
+    }
+    .stab-content .ghost-btn {
+      padding: 7px 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 13px;
+      color: #444653;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .stab-content .ghost-btn:hover { background: #f3f4f6; }
+    .stab-content .primary-btn {
+      padding: 7px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #00288e;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.12s;
+    }
+    .stab-content .primary-btn:hover { background: #1e40af; }
+
+    /* Sidebar step tabs */
+    .sidebar-step {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      color: #444653;
+      cursor: pointer;
+      transition: background 0.12s, color 0.12s;
+      text-decoration: none;
+    }
+    .sidebar-step:hover { background: #e7e8ea; }
+    .sidebar-step.active {
+      background: #dde1ff;
+      color: #00288e;
+    }
+    .sidebar-step .step-icon { font-size: 20px; }
+
+    /* Panel visibility */
+    .workspace-panel { display: none; flex: 1; overflow-y: auto; }
+    .workspace-panel.active { display: flex; flex-direction: column; }
+
+    /* Editor inner layout */
+    .editor-inner { display: flex; flex-direction: column; gap: 16px; }
+    .editor-inner .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .editor-inner .field > span {
+      font-weight: 600;
+      color: #444653;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .editor-inner input[type=text],
+    .editor-inner input[type=url],
+    .editor-inner textarea,
+    .editor-inner select {
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: #f8f9fb;
+      width: 100%;
+      outline: none;
+      transition: border-color 0.15s;
+      font-family: inherit;
+    }
+    .editor-inner input:focus,
+    .editor-inner textarea:focus,
+    .editor-inner select:focus { border-color: #06B6D4; }
+    .editor-inner textarea { resize: vertical; min-height: 200px; }
+    #contentInput { min-height: 220px; }
+    .editor-inner .stretch-field { flex: 1; }
+    .editor-inner .stretch-field textarea { flex: 1; height: 100%; min-height: 220px; }
+    .editor-inner .checkbox-field { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+    .editor-inner .option-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; }
+    .editor-inner .image-tool-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 10px; }
+    .editor-inner .learner-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .editor-inner .file-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      color: #444653;
+      transition: background 0.12s;
+    }
+    .editor-inner .file-btn:hover { background: #f3f4f6; }
+    .editor-inner .file-btn input { display: none; }
+    .editor-inner .ghost-btn {
+      padding: 6px 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      color: #444653;
+      transition: background 0.12s;
+    }
+    .editor-inner .ghost-btn:hover { background: #f3f4f6; }
+    .editor-inner .hint { font-size: 11px; color: #757684; margin: 2px 0 0; }
+    .editor-inner details > summary {
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+      color: #444653;
+      padding: 8px 0;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .editor-inner details > summary::before { content: '▶'; font-size: 10px; }
+    .editor-inner details[open] > summary::before { content: '▼'; }
+
+    /* Agent panel inner */
+    .agent-inner .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 13px;
+    }
+    .agent-inner .field > span {
+      font-weight: 600;
+      color: #444653;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .agent-inner input, .agent-inner textarea, .agent-inner select {
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      background: #f8f9fb;
+      width: 100%;
+      outline: none;
+      font-family: inherit;
+    }
+    .agent-inner input:focus, .agent-inner textarea:focus, .agent-inner select:focus { border-color: #06B6D4; }
+    .agent-inner textarea { resize: vertical; min-height: 100px; }
+    .agent-inner .learner-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .agent-inner .file-btn {
+      display: inline-flex;
+      align-items: center;
+      padding: 6px 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      color: #444653;
+    }
+    .agent-inner .file-btn input { display: none; }
+    .agent-inner .ghost-btn {
+      padding: 6px 14px;
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      background: #fff;
+      font-size: 12px;
+      cursor: pointer;
+      color: #444653;
+    }
+    .agent-inner .ghost-btn:hover { background: #f3f4f6; }
+    .agent-inner .hint { font-size: 11px; color: #757684; margin: 4px 0 0; }
+    .agent-inner .template-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .agent-inner .template-controls .field { flex: 1; min-width: 140px; }
+
+    /* ── iPhone 17 phone shell ──────────────────────────────────── */
+    .preview-col .phone-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      padding: 0 10px; /* room for side buttons (4px wide, 10px gap = safe) */
+    }
+    /* Phone body — height is the primary dimension; width derives from aspect-ratio */
+    .preview-col .phone-frame {
+      height: 100%;
+      aspect-ratio: 390 / 760;      /* wider ratio vs 390/844 → phone appears broader */
+      max-width: calc(100% - 8px);  /* never wider than the column */
+      border-radius: 46px;
+      overflow: hidden;
+      background: white;
+      position: relative;
+      /* Titanium Natural frame */
+      border: 10px solid #8e8e93;
+      box-shadow:
+        0 0 0 1px #6e6e73,
+        inset 0 0 0 1px rgba(255,255,255,0.18),
+        0 0 0 1.5px rgba(255,255,255,0.25),
+        0 28px 56px rgba(0,0,0,0.38),
+        0 8px 16px rgba(0,0,0,0.18);
+    }
+    /* Volume buttons (left side) — relative to phone-frame */
+    .preview-col .phone-frame::before {
+      content: '';
+      position: absolute;
+      left: -15px;
+      top: 88px;
+      width: 4px;
+      height: 28px;
+      background: linear-gradient(180deg, #c8c8ca 0%, #8e8e93 40%, #c8c8ca 100%);
+      border-radius: 3px 0 0 3px;
+      box-shadow: 0 40px 0 0 #8e8e93, 0 76px 0 0 #8e8e93;
+      z-index: 2;
+    }
+    /* Power button (right side) — relative to phone-frame */
+    .preview-col .phone-frame::after {
+      content: '';
+      position: absolute;
+      right: -15px;
+      top: 110px;
+      width: 4px;
+      height: 52px;
+      background: linear-gradient(180deg, #c8c8ca 0%, #8e8e93 40%, #c8c8ca 100%);
+      border-radius: 0 3px 3px 0;
+      z-index: 2;
+    }
+    /* Dynamic Island — inset pill at top center */
+    .preview-col .phone-frame .dynamic-island {
+      position: absolute;
+      top: 11px; left: 50%;
+      transform: translateX(-50%);
+      width: 80px; height: 24px;
+      background: #000;
+      border-radius: 20px;
+      z-index: 10;
+      pointer-events: none;
+    }
+    /* Scaler wrapper — fills phone interior.
+       overflow: visible so the article's CSS layout box (375 px wide,
+       centred via left:50% + translateX(-50%)) can extend outside the
+       scaler without being clipped. The phone-frame's overflow:hidden
+       clips the post-transform visual output, which fits inside the
+       phone interior. */
+    .preview-col .canvas-scaler {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+    /* WeChat canvas — rendered at full 375-px WeChat viewport width,
+       then scaled down to fit the phone interior via JS fitCanvasToPhone().
+       Initial scale is a safe fallback; JS overrides it on load + resize. */
+    .preview-col .wechat-canvas {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translateX(-50%) scale(0.75);
+      transform-origin: top center;
+      width: 375px;
+      height: calc(100% / 0.75);
+      padding: 56px 22px 24px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      font-size: 15px;
+      line-height: 1.8;
+      word-break: break-word;
+      scrollbar-width: none;
+      background: white;
+      outline: none;
+      max-width: none;
+      margin: 0;
+      box-shadow: none;
+    }
+    .preview-col .wechat-canvas::-webkit-scrollbar {
+      display: none;
+    }
+    .preview-col .icon-btn {
+      background: none; border: none; font-size: 18px; cursor: pointer;
+      color: #757684; padding: 4px 8px; border-radius: 6px;
+    }
+    .preview-col .icon-btn:hover { background: #f3f4f6; }
+
+    /* Source box */
+    .source-box { font-size: 12px; }
+    .source-box summary { cursor: pointer; color: #757684; padding: 6px 0; font-size: 12px; }
+    .source-box textarea {
+      width: 100%; height: 120px; font-size: 11px; font-family: monospace;
+      border: 1px solid #E5E7EB; border-radius: 6px; padding: 8px;
+      resize: vertical; background: #f8f9fb; outline: none;
+    }
+
+    /* Status line */
+    .status-line { font-size: 12px; color: #757684; padding: 4px 0; min-height: 20px; }
+
+    /* Badge for template count */
+    #templateCountBadge {
+      font-size: 11px; background: #e7e8ea; color: #444653;
+      padding: 2px 8px; border-radius: 99px; font-weight: 500;
+    }
+    #aiStatusBadge {
+      font-size: 11px; padding: 4px 10px; border-radius: 99px;
+      font-weight: 500; background: #fde68a; color: #92400e;
+    }
+    #aiStatusBadge.ok { background: #d1fae5; color: #065f46; }
+
+    /* Score result area */
+    .ai-score-result { font-size: 13px; }
+    .ai-score-result:not([hidden]) { display: block; }
+
+    /* Image library */
+    .image-library { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 6px; }
+
+    /* Rich paste box */
+    .rich-paste-box {
+      border: 1px solid #E5E7EB;
+      border-radius: 8px;
+      padding: 10px 12px;
+      min-height: 80px;
+      font-size: 13px;
+      background: #f8f9fb;
+      outline: none;
+      font-family: inherit;
+    }
+    .rich-paste-box:focus { border-color: #06B6D4; }
+
+    /* ── Auth modal ────────────────────────────────────────────── */
+    #authModal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      align-items: center;
+      justify-content: center;
+    }
+    #authBackdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(0,0,0,0.40);
+      cursor: pointer;
+    }
+    .auth-card {
+      position: relative;
+      background: #fff;
+      border-radius: 16px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.16);
+      width: 400px;
+      max-width: 95vw;
+      padding: 32px 28px 28px;
+      z-index: 1;
+    }
+    .auth-tabs { display: flex; gap: 4px; margin-bottom: 20px; border-bottom: 1px solid #E5E7EB; }
+    .auth-tab {
+      flex: 1; padding: 8px 12px; font-size: 13px; font-weight: 600;
+      border: none; background: none; cursor: pointer; color: #757684;
+      border-bottom: 2px solid transparent; margin-bottom: -1px;
+      transition: color 0.12s, border-color 0.12s;
+    }
+    .auth-tab:hover { color: #00288e; }
+    .auth-tab.auth-tab-active { color: #00288e; border-bottom-color: #00288e; }
+    .auth-form { display: flex; flex-direction: column; gap: 14px; }
+    .auth-form label { display: flex; flex-direction: column; gap: 5px; font-size: 12px; font-weight: 600; color: #444653; text-transform: uppercase; letter-spacing: 0.04em; }
+    .auth-form input {
+      padding: 9px 12px; border: 1px solid #E5E7EB; border-radius: 8px;
+      font-size: 14px; outline: none; background: #f8f9fb; transition: border-color 0.15s;
+    }
+    .auth-form input:focus { border-color: #00288e; }
+    .auth-submit {
+      margin-top: 4px; padding: 10px; background: #00288e; color: #fff;
+      border: none; border-radius: 8px; font-size: 14px; font-weight: 600;
+      cursor: pointer; transition: background 0.12s;
+    }
+    .auth-submit:hover { background: #1e40af; }
+    .auth-submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .auth-error { font-size: 12px; color: #dc2626; padding: 8px 10px; background: #fef2f2; border-radius: 6px; border: 1px solid #fecaca; display: none; }
+    .auth-error:not(:empty) { display: block; }
+
+    /* ── User menu dropdown ────────────────────────────────────── */
+    #navUserMenu { display: none; align-items: center; gap: 8px; position: relative; }
+    #navUserMenuBtn {
+      display: flex; align-items: center; gap: 6px; padding: 5px 10px;
+      border: 1px solid #E5E7EB; border-radius: 99px; background: #fff;
+      cursor: pointer; font-size: 13px; font-weight: 500; color: #191c1e;
+      transition: background 0.12s;
+    }
+    #navUserMenuBtn:hover { background: #f3f4f6; }
+    .user-avatar {
+      width: 26px; height: 26px; border-radius: 50%; background: #00288e;
+      color: #fff; display: flex; align-items: center; justify-content: center;
+      font-size: 11px; font-weight: 700; flex-shrink: 0;
+    }
+    #navUserDropdown {
+      display: none; position: absolute; top: calc(100% + 6px); right: 0;
+      background: #fff; border: 1px solid #E5E7EB; border-radius: 10px;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.10); min-width: 180px; z-index: 9000;
+      overflow: hidden;
+    }
+    .dropdown-item {
+      display: flex; align-items: center; gap: 8px; padding: 10px 14px;
+      font-size: 13px; color: #444653; cursor: pointer;
+      transition: background 0.1s; border: none; background: none; width: 100%; text-align: left;
+    }
+    .dropdown-item:hover { background: #f3f4f6; }
+    .dropdown-divider { height: 1px; background: #E5E7EB; margin: 2px 0; }
+
+    /* ── Save doc status ───────────────────────────────────────── */
+    #saveDocStatus { font-size: 11px; color: #757684; text-align: center; min-height: 16px; }
+
+    /* ── History panel ─────────────────────────────────────────── */
+    .history-card {
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border: 1px solid #E5E7EB; border-radius: 8px;
+      background: #fff; gap: 10px;
+      transition: box-shadow 0.15s;
+    }
+    .history-card:hover { box-shadow: 0 2px 8px rgba(0,0,0,0.07); }
+    .history-card-body { flex: 1; min-width: 0; }
+    .history-title { font-size: 14px; font-weight: 600; color: #191c1e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .history-meta { font-size: 11px; color: #757684; margin-top: 2px; }
+    .history-actions { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+    .history-load-btn {
+      padding: 5px 12px; border: 1px solid #00288e; border-radius: 6px; background: none;
+      font-size: 12px; font-weight: 600; color: #00288e; cursor: pointer; transition: background 0.1s;
+    }
+    .history-load-btn:hover { background: #dde1ff; }
+    .history-del-btn {
+      padding: 5px 6px; border: 1px solid #E5E7EB; border-radius: 6px; background: none;
+      color: #dc2626; cursor: pointer; display: flex; align-items: center; transition: background 0.1s;
+    }
+    .history-del-btn:hover { background: #fef2f2; }
+    #historyList { display: flex; flex-direction: column; gap: 8px; }
+    #historyEmpty { text-align: center; padding: 40px 20px; color: #757684; font-size: 13px; display: none; }
+    #historyLoading { text-align: center; padding: 24px; color: #757684; font-size: 13px; display: none; }
+  </style>
+</head>
+<body>
+
+  <!-- ===== TOP NAV ===== -->
+  <header class="flex-shrink-0 h-14 bg-surface border-b border-border-subtle flex items-center justify-between px-6 z-40">
+    <div class="flex items-center gap-6">
+      <a href="/" class="font-black text-xl text-primary flex items-center gap-2 hover:opacity-80 transition-opacity">
+        <span id="navLogoIcon" class="material-symbols-outlined text-2xl" style="font-variation-settings:'FILL' 1;">auto_awesome</span>
+        <img id="navLogoImg" src="" alt="Logo" style="display:none;height:28px;width:auto;object-fit:contain;border-radius:4px;" />
+        <span id="navSiteNameText">wxpost</span>
+        <span id="navVersionText" class="text-on-surface-variant text-xs font-normal ml-1"></span>
+      </a>
+      <div class="hidden md:flex gap-0">
+        <a href="/" class="text-on-surface-variant hover:text-primary text-sm px-3 py-1 rounded transition-colors">产品</a>
+        <a href="/guide/wechat-ai-layout" class="text-on-surface-variant hover:text-primary text-sm px-3 py-1 rounded transition-colors">教程</a>
+        <a href="/faq" class="text-on-surface-variant hover:text-primary text-sm px-3 py-1 rounded transition-colors">常见问题</a>
+        <a href="/showcase" class="text-on-surface font-bold hover:text-primary text-sm px-3 py-1 rounded transition-colors">成功案例</a>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <span id="aiStatusBadge">AI 状态检测中</span>
+      <a href="https://mp.weixin.qq.com/" target="_blank" rel="noreferrer"
+         class="hidden sm:flex bg-[#065f46] text-white hover:bg-[#047857] text-sm px-3 py-1.5 rounded-lg transition-colors shadow-sm items-center gap-1.5">
+        打开公众号后台
+      </a>
+      <!-- Login button (shown when not logged in) -->
+      <button id="navLoginBtn" class="border border-primary text-primary text-sm px-4 py-1.5 rounded-lg hover:bg-primary hover:text-white transition-colors font-semibold">
+        登录 / 注册
+      </button>
+      <!-- User menu (shown when logged in) -->
+      <div id="navUserMenu">
+        <button id="navUserMenuBtn" type="button">
+          <div class="user-avatar" id="navUserAvatar">U</div>
+          <span id="navUserEmail" class="hidden sm:inline max-w-[120px] truncate"></span>
+          <span class="material-symbols-outlined text-base text-on-surface-variant">expand_more</span>
+        </button>
+        <div id="navUserDropdown">
+          <div class="px-4 py-3 border-b border-border-subtle">
+            <div class="text-xs text-on-surface-variant">已登录为</div>
+            <div class="text-sm font-semibold text-on-surface truncate" id="navUserEmailFull"></div>
+          </div>
+          <button class="dropdown-item" onclick="document.getElementById('tab-history')?.click()">
+            <span class="material-symbols-outlined text-lg">history</span>
+            我的历史稿件
+          </button>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item text-red-600" id="navLogoutBtn">
+            <span class="material-symbols-outlined text-lg">logout</span>
+            退出登录
+          </button>
+        </div>
+      </div>
+      <button id="aiConfigMenuBtn" title="AI 配置" class="p-2 text-on-surface-variant hover:bg-surface-container-low rounded-full transition-colors">
+        <span class="material-symbols-outlined text-xl">settings</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ===== SETTINGS MODAL (two-tab side panel) ===== -->
+  <div id="settingsModal" class="settings-modal" role="dialog" aria-modal="true" aria-label="设置">
+    <div id="settingsBackdrop" class="settings-backdrop"></div>
+    <div class="settings-panel">
+      <!-- Header: tabs + close -->
+      <div class="settings-header">
+        <nav class="stab-nav" role="tablist">
+          <button class="stab-btn stab-active" data-stab="api" role="tab" aria-selected="true">API 配置</button>
+          <button class="stab-btn" data-stab="score" role="tab" aria-selected="false">AI 评分配置</button>
+        </nav>
+        <button id="closeSettingsBtn" class="settings-close" title="关闭" aria-label="关闭设置">
+          <span class="material-symbols-outlined">close</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: API config -->
+      <div id="stab-api" class="stab-content" role="tabpanel">
+        <div class="text-xs text-on-surface-variant bg-surface-container-low rounded-lg px-3 py-2 border border-border-subtle">
+          API Key 仅保存在浏览器本地存储，不会上传至服务器。
+        </div>
+        <label class="field">
+          <span>Base URL <span style="font-weight:400;text-transform:none;letter-spacing:0;">(可选，代理或兼容接口)</span></span>
+          <input id="aiBaseUrlInput" type="url" placeholder="https://api.openai.com/v1" />
+        </label>
+        <label class="field">
+          <span>API Key</span>
+          <input id="aiApiKeyInput" type="password" autocomplete="off" placeholder="sk-..." />
+        </label>
+        <label class="field">
+          <span>模型</span>
+          <select id="aiModelSelect">
+            <option value="">请先测试连接</option>
+          </select>
+        </label>
+        <div class="learner-actions">
+          <button id="testAiConfigBtn" class="ghost-btn" type="button">测试连接</button>
+          <button id="saveAiConfigBtn" class="primary-btn" type="button">保存配置</button>
+          <button id="clearAiConfigBtn" class="ghost-btn" type="button">清除</button>
+        </div>
+        <p id="aiConfigStatus" class="hint"></p>
+      </div>
+
+      <!-- Tab 2: Score prompt config -->
+      <div id="stab-score" class="stab-content" role="tabpanel" style="display:none">
+        <div class="text-xs text-on-surface-variant bg-surface-container-low rounded-lg px-3 py-2 border border-border-subtle">
+          自定义 AI 评分使用的 System Prompt。留空则使用管理员设置的默认标准。配置仅存储在本浏览器中。
+        </div>
+        <label class="field">
+          <span>AI 评分 System Prompt</span>
+          <textarea id="scorePromptInput" rows="14" style="font-size:12px;font-family:ui-monospace,monospace;line-height:1.5;resize:vertical;" placeholder="留空使用默认评分标准…"></textarea>
+        </label>
+        <div class="learner-actions">
+          <button id="resetScorePromptBtn" class="ghost-btn" type="button">恢复默认</button>
+          <button id="saveScorePromptBtn" class="primary-btn" type="button">保存评分配置</button>
+        </div>
+        <p id="scorePromptStatus" class="hint"></p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== AUTH MODAL ===== -->
+  <div id="authModal" role="dialog" aria-modal="true" aria-label="登录 / 注册">
+    <div id="authBackdrop"></div>
+    <div class="auth-card">
+      <div id="authGateNotice" style="display:none;margin-bottom:14px;padding:10px 12px;background:#eff6ff;border:1px solid #bfdbfe;border-radius:8px;font-size:12px;color:#1e40af;line-height:1.5;">
+        <strong>请登录后使用工作台</strong><br>
+        AI 排版结果、模板和历史稿件均与账户绑定，游客无法使用。
+      </div>
+      <div class="auth-tabs">
+        <button class="auth-tab auth-tab-active" id="authTabLogin" type="button">登录</button>
+        <button class="auth-tab" id="authTabRegister" type="button">注册新账户</button>
+      </div>
+      <!-- Login form -->
+      <form id="loginForm" class="auth-form" autocomplete="on">
+        <label>
+          邮箱
+          <input id="loginEmail" type="email" autocomplete="email" placeholder="your@email.com" required />
+        </label>
+        <label>
+          密码
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="至少 8 位" required />
+        </label>
+        <div id="loginError" class="auth-error"></div>
+        <button type="submit" class="auth-submit">登录</button>
+        <p class="text-[11px] text-on-surface-variant text-center">
+          没有账户？<button type="button" id="switchToRegister" class="text-primary font-semibold underline">立即注册</button>
+        </p>
+        <p class="text-[11px] text-on-surface-variant text-center">
+          <a href="/forgot-password" class="text-primary font-semibold underline">忘记密码？通过邮箱重置</a>
+        </p>
+      </form>
+      <!-- Register form -->
+      <form id="registerForm" class="auth-form" style="display:none" autocomplete="on">
+        <label>
+          昵称 <span style="font-weight:400;text-transform:none;letter-spacing:0;">(可选)</span>
+          <input id="registerName" type="text" autocomplete="nickname" placeholder="例如：小明" />
+        </label>
+        <label>
+          邮箱
+          <input id="registerEmail" type="email" autocomplete="email" placeholder="your@email.com" required />
+        </label>
+        <label>
+          密码 <span style="font-weight:400;text-transform:none;letter-spacing:0;">(至少 8 位)</span>
+          <input id="registerPassword" type="password" autocomplete="new-password" placeholder="至少 8 位" required />
+        </label>
+        <div id="registerError" class="auth-error"></div>
+        <button type="submit" class="auth-submit">创建账户</button>
+        <p class="text-[11px] text-on-surface-variant text-center">
+          已有账户？<button type="button" id="switchToLogin" class="text-primary font-semibold underline">返回登录</button>
+        </p>
+      </form>
+    </div>
+  </div>
+
+  <!-- ===== MAIN AREA: sidebar + panels + preview ===== -->
+  <div class="flex flex-1 overflow-hidden">
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="w-[240px] flex-shrink-0 flex flex-col bg-surface-container-low border-r border-border-subtle h-full">
+      <div class="px-4 pt-5 pb-3 border-b border-border-subtle">
+        <h2 class="text-base font-bold text-primary">工作台</h2>
+        <p class="text-xs text-on-surface-variant mt-0.5">AI 自动排版阶段</p>
+      </div>
+
+      <nav class="flex-1 p-3 flex flex-col gap-1 overflow-y-auto">
+        <button class="sidebar-step active" data-panel="editor" id="tab-editor">
+          <span class="material-symbols-outlined step-icon">edit_note</span>
+          输入文章
+        </button>
+        <button class="sidebar-step" data-panel="score" id="tab-score" style="display:none">
+          <span class="material-symbols-outlined step-icon">star_rate</span>
+          AI 评分
+        </button>
+        <button class="sidebar-step" data-panel="agent" id="tab-agent">
+          <span class="material-symbols-outlined step-icon">psychology</span>
+          智能决策
+        </button>
+        <button class="sidebar-step" data-panel="learn" id="tab-learn">
+          <span class="material-symbols-outlined step-icon">model_training</span>
+          学习模板
+        </button>
+        <!-- History tab — hidden until logged in -->
+        <div class="dropdown-divider" style="margin:6px 0;"></div>
+        <button class="sidebar-step" data-panel="history" id="tab-history" style="display:none">
+          <span class="material-symbols-outlined step-icon">history</span>
+          我的历史稿件
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-border-subtle flex flex-col gap-2">
+        <button id="renderBtn" class="w-full py-3 bg-primary text-on-primary text-xs font-bold tracking-wider rounded-lg hover:bg-primary-container transition-colors shadow-sm flex items-center justify-center gap-2">
+          <span class="material-symbols-outlined text-base" style="font-variation-settings:'FILL' 1;">magic_button</span>
+          智能排版
+        </button>
+        <!-- Save button — hidden until logged in -->
+        <button id="saveDocBtn" class="w-full py-2 border border-primary text-primary text-xs font-semibold rounded-lg hover:bg-primary hover:text-white transition-colors flex items-center justify-center gap-2" style="display:none">
+          <span class="material-symbols-outlined text-sm">save</span>
+          保存稿件
+        </button>
+        <p id="saveDocStatus" class="text-center"></p>
+        <div class="flex justify-around pt-1">
+          <a href="/guide/wechat-ai-layout" class="flex items-center gap-1 text-[11px] text-on-surface-variant hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-sm">help</span> 帮助中心
+          </a>
+          <a id="feedbackLink" href="/faq" class="flex items-center gap-1 text-[11px] text-on-surface-variant hover:text-primary transition-colors">
+            <span class="material-symbols-outlined text-sm">feedback</span> 反馈建议
+          </a>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CENTER PANELS (tab-switched) -->
+    <div class="flex flex-col flex-1 min-w-0 overflow-hidden">
+
+      <!-- Panel: 输入文章 -->
+      <div id="panel-editor" class="workspace-panel active p-6 gap-0">
+        <div class="editor-inner flex-1">
+          <div class="flex items-center justify-between mb-4">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-primary-container bg-blue-100 text-blue-800 px-2 py-0.5 rounded">STEP 1</span>
+              <h2 class="text-lg font-semibold text-on-surface">输入文章</h2>
+            </div>
+            <button id="aiScoreBtn" class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-700 text-white rounded-lg text-xs font-semibold hover:bg-blue-800 transition-colors disabled:opacity-50" type="button">
+              <span class="material-symbols-outlined text-sm">star_rate</span>
+              获取 AI 评分
+            </button>
+          </div>
+
+          <label class="field">
+            <span>文章标题</span>
+            <input id="titleInput" type="text" placeholder="例如：为什么好内容也需要一套可靠的版式" />
+          </label>
+
+          <label class="field stretch-field">
+            <span>正文内容</span>
+            <textarea id="contentInput" spellcheck="false" placeholder="粘贴正文。支持普通文本，也支持 # 标题、> 引用、- 列表、Markdown 图片和链接。"></textarea>
+          </label>
+
+          <details class="image-tools">
+            <summary>图片排版</summary>
+            <div class="image-tool-grid" style="margin-top:10px;">
+              <label class="field">
+                <span>图片说明</span>
+                <input id="imageCaptionInput" type="text" placeholder="可选，会作为图片注释" />
+              </label>
+              <label class="field">
+                <span>图片宽度</span>
+                <select id="imageWidthSelect">
+                  <option value="100">100%</option>
+                  <option value="90" selected>90%</option>
+                  <option value="75">75%</option>
+                  <option value="60">60%</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>图片样式</span>
+                <select id="imageStyleSelect">
+                  <option value="clean">干净留白</option>
+                  <option value="framed" selected>细边框</option>
+                  <option value="card">卡片衬底</option>
+                  <option value="poster">海报强调</option>
+                </select>
+              </label>
+            </div>
+            <div class="learner-actions">
+              <label class="file-btn">
+                上传并插入图片
+                <input id="articleImageInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple />
+              </label>
+              <button id="insertImageUrlBtn" class="ghost-btn" type="button">插入图片 URL</button>
+              <button id="compactImagesBtn" class="ghost-btn" type="button">收纳正文 base64</button>
+            </div>
+            <div id="imageLibrary" class="image-library"></div>
+            <p id="imageSummary" class="hint">上传图片会保存到本地图片素材库，正文里只插入短引用；正式发布前建议替换为微信素材库图片地址。</p>
+          </details>
+
+          <div class="option-grid">
+            <label class="field">
+              <span>排版引擎</span>
+              <select id="engineSelect">
+                <option value="ai" selected>AI 决策 + 本地渲染</option>
+                <option value="native">AI 原生创意排版</option>
+                <option value="local">仅本地规则</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>模板模式</span>
+              <select id="modeSelect">
+                <option value="auto">自动选模</option>
+                <option value="generate">内容驱动生成</option>
+                <option value="manual">手动指定</option>
+              </select>
+            </label>
+            <label class="field">
+              <span>版面密度</span>
+              <select id="densitySelect">
+                <option value="relaxed">舒展</option>
+                <option value="balanced" selected>均衡</option>
+                <option value="compact">紧凑</option>
+              </select>
+            </label>
+          </div>
+
+          <label class="checkbox-field">
+            <input id="smartStructureToggle" type="checkbox" checked />
+            <span>自动识别标题、金句、要点与段落层级</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Panel: 智能决策 / 模板中心 -->
+      <div id="panel-agent" class="workspace-panel p-6 gap-0">
+        <div class="agent-inner flex-1 flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">STEP 3</span>
+              <h2 class="text-lg font-semibold text-on-surface">智能决策</h2>
+              <span id="templateCountBadge">8 套模板</span>
+            </div>
+          </div>
+
+          <div id="analysisCards" class="analysis-cards" aria-live="polite"></div>
+
+          <!-- Template gallery -->
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-base font-semibold text-on-surface">模板库</h3>
+              <span class="text-xs text-on-surface-variant">整体版式，不只是配色</span>
+            </div>
+            <div class="template-controls">
+              <label class="field">
+                <span>查找模板</span>
+                <input id="templateSearchInput" type="search" placeholder="名称、描述、标签" />
+              </label>
+              <label class="field">
+                <span>风格筛选</span>
+                <select id="templateFamilyFilter">
+                  <option value="all">全部风格</option>
+                  <option value="insight">深度洞察</option>
+                  <option value="business">商业</option>
+                  <option value="tech">科技</option>
+                  <option value="human">人文</option>
+                  <option value="event">活动</option>
+                  <option value="education">知识</option>
+                  <option value="brand">品牌</option>
+                  <option value="data">数据</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>来源筛选</span>
+                <select id="templateSourceFilter">
+                  <option value="all">全部来源</option>
+                  <option value="default">内置</option>
+                  <option value="custom">自定义/学习</option>
+                  <option value="ai">AI 临时</option>
+                </select>
+              </label>
+            </div>
+            <div id="templateGallery" class="template-gallery"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: AI 评分结果 (navigated to automatically after scoring) -->
+      <div id="panel-score" class="workspace-panel p-6 gap-0">
+        <div class="flex-1 flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">STEP 2</span>
+              <h2 class="text-lg font-semibold text-on-surface">AI 评分结果</h2>
+            </div>
+            <button onclick="document.querySelector('[data-panel=editor]').click()" class="flex items-center gap-1 text-xs text-on-surface-variant hover:text-primary transition-colors" type="button">
+              <span class="material-symbols-outlined text-sm">arrow_back</span>
+              返回编辑
+            </button>
+          </div>
+          <div id="aiScoreResult" class="ai-score-result" hidden></div>
+          <!-- Action buttons — shown after scoring -->
+          <div class="flex flex-col gap-3">
+            <button id="aiRewriteBtn" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-[#065f46] text-white rounded-lg text-sm font-semibold hover:bg-[#047857] transition-colors disabled:opacity-50" type="button" disabled>
+              <span class="material-symbols-outlined text-base">auto_fix_high</span>
+              基于AI建议修改文章
+            </button>
+            <div id="aiRewriteSection" class="flex flex-col gap-2">
+              <div id="aiRewriteResult" class="ai-rewrite-result" hidden></div>
+            </div>
+            <button id="aiLayoutFromRewriteBtn" class="flex items-center justify-center gap-2 w-full px-4 py-2.5 bg-indigo-600 text-white rounded-lg text-sm font-semibold hover:bg-indigo-700 transition-colors disabled:opacity-50" type="button" disabled>
+              <span class="material-symbols-outlined text-base">auto_awesome</span>
+              基于修改智能排版
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel: 我的历史稿件 -->
+      <div id="panel-history" class="workspace-panel p-6 gap-0">
+        <div class="flex-1 flex flex-col gap-5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center gap-2">
+              <span class="material-symbols-outlined text-primary">history</span>
+              <h2 class="text-lg font-semibold text-on-surface">我的历史稿件</h2>
+            </div>
+            <button id="refreshHistoryBtn" class="flex items-center gap-1 text-xs text-on-surface-variant hover:text-primary border border-border-subtle px-3 py-1.5 rounded-lg transition-colors" type="button">
+              <span class="material-symbols-outlined text-sm">refresh</span>
+              刷新
+            </button>
+          </div>
+          <p class="text-xs text-on-surface-variant">点击"载入"将稿件内容恢复到编辑器，可继续编辑或重新排版。</p>
+          <div id="historyLoading">加载中…</div>
+          <div id="historyEmpty">暂无历史稿件，完成排版后点击"保存稿件"即可记录。</div>
+          <div id="historyList"></div>
+        </div>
+      </div>
+
+      <!-- Panel: 学习模板 -->
+      <div id="panel-learn" class="workspace-panel p-6 gap-0">
+        <div class="agent-inner flex-1 flex flex-col gap-5">
+          <div class="flex items-center gap-2">
+            <span class="material-symbols-outlined text-primary text-2xl">model_training</span>
+            <h2 class="text-lg font-semibold text-on-surface">学习参考文章模板</h2>
+          </div>
+          <p class="text-sm text-on-surface-variant -mt-2">粘贴已排版的公众号文章、上传文件或填入 URL，让 AI 提取其版式规律并存入你的模板库。</p>
+          <div class="bg-surface-card rounded-xl border border-border-subtle p-5 shadow-sm">
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+              <div class="flex flex-col gap-3">
+                <label class="field">
+                  <span>模板名称</span>
+                  <input id="learnNameInput" type="text" placeholder="例如：品牌采访风" />
+                </label>
+                <label class="field">
+                  <span>参考文章 URL</span>
+                  <input id="referenceUrlInput" type="url" placeholder="https://example.com/article.html" />
+                </label>
+                <div class="learner-actions">
+                  <label class="file-btn">
+                    上传文件
+                    <input id="referenceFileInput" type="file" accept=".html,.htm,.txt,.md" />
+                  </label>
+                  <button id="fetchReferenceBtn" class="ghost-btn" type="button">抓取 URL</button>
+                </div>
+              </div>
+              <div class="flex flex-col gap-3">
+                <label class="field">
+                  <span>直接粘贴已排版文章富文本</span>
+                  <div id="referencePasteBox" class="rich-paste-box" contenteditable="true" role="textbox" aria-label="直接粘贴富文本"></div>
+                </label>
+                <label class="field">
+                  <span>学习源码预览</span>
+                  <textarea id="referenceInput" spellcheck="false" placeholder="这里会自动保存粘贴富文本转换出的 HTML，也可以手动粘贴 HTML。" style="min-height:80px;"></textarea>
+                </label>
+                <div class="learner-actions">
+                  <button id="learnTemplateBtn" class="ghost-btn" type="button">学习为模板</button>
+                </div>
+                <p id="learnSummary" class="hint"></p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- end center panels -->
+
+    <!-- RIGHT COLUMN: always-visible phone preview -->
+    <div class="preview-col flex-shrink-0 w-[330px] border-l border-border-subtle flex flex-col overflow-hidden bg-surface">
+      <div class="flex items-center justify-between px-4 py-3 border-b border-border-subtle flex-shrink-0">
+        <div class="text-sm font-semibold text-on-surface">微信兼容预览</div>
+        <div class="flex gap-2">
+          <button id="copyRichBtn" class="bg-[#065f46] text-white px-3 py-1.5 rounded text-xs font-semibold hover:bg-[#047857] transition-colors" type="button">复制富文本</button>
+          <button id="copyHtmlBtn" class="border border-border-subtle px-3 py-1.5 rounded text-xs hover:bg-surface-container-low transition-colors" type="button">复制 HTML</button>
+        </div>
+      </div>
+      <div id="statusLine" class="status-line px-4 py-1.5 text-xs text-on-surface-variant border-b border-border-subtle bg-surface-container-low flex-shrink-0">等待输入文章内容。</div>
+      <!-- iPhone 17 shell wrapper -->
+      <div class="phone-shell flex-1 my-3" style="min-height:0;">
+        <div class="phone-frame">
+          <div class="dynamic-island"></div>
+          <div class="canvas-scaler">
+            <article id="wechatCanvas" class="wechat-canvas" contenteditable="true" aria-label="公众号排版结果"></article>
+          </div>
+        </div>
+      </div>
+      <details class="source-box px-4 pb-3 flex-shrink-0">
+        <summary>查看 HTML 与兼容检查</summary>
+        <textarea id="htmlOutput" readonly spellcheck="false" style="margin-top:6px;height:100px;"></textarea>
+        <div id="compatReport" class="compat-report"></div>
+      </details>
+    </div>
+
+  </div><!-- end main area -->
+
+  <script>
+    // ── Tab switching ──────────────────────────────────────────────
+    const tabs = document.querySelectorAll('.sidebar-step');
+    const panels = document.querySelectorAll('.workspace-panel');
+
+    tabs.forEach(tab => {
+      tab.addEventListener('click', () => {
+        const target = tab.dataset.panel;
+        tabs.forEach(t => t.classList.remove('active'));
+        panels.forEach(p => p.classList.remove('active'));
+        tab.classList.add('active');
+        const panel = document.getElementById('panel-' + target);
+        if (panel) panel.classList.add('active');
+      });
+    });
+
+    // ── Settings modal (two-tab) ───────────────────────────────────
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsBackdrop = document.getElementById('settingsBackdrop');
+    const closeSettingsBtn = document.getElementById('closeSettingsBtn');
+    const configBtn = document.getElementById('aiConfigMenuBtn');
+
+    function openSettingsModal(tab) {
+      settingsModal.classList.add('open');
+      if (tab) switchStab(tab);
+    }
+    function closeSettingsModal() {
+      settingsModal.classList.remove('open');
+    }
+    function switchStab(name) {
+      document.querySelectorAll('.stab-btn').forEach(b => {
+        const active = b.dataset.stab === name;
+        b.classList.toggle('stab-active', active);
+        b.setAttribute('aria-selected', String(active));
+      });
+      document.querySelectorAll('.stab-content').forEach(c => {
+        c.style.display = c.id === 'stab-' + name ? '' : 'none';
+      });
+    }
+    document.querySelectorAll('.stab-btn').forEach(b =>
+      b.addEventListener('click', () => switchStab(b.dataset.stab))
+    );
+    configBtn.addEventListener('click', () => openSettingsModal('api'));
+    settingsBackdrop.addEventListener('click', closeSettingsModal);
+    closeSettingsBtn.addEventListener('click', closeSettingsModal);
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && settingsModal.classList.contains('open')) closeSettingsModal();
+    });
+    window._openSettingsModal = openSettingsModal;
+    window._closeSettingsModal = closeSettingsModal;
+
+    // ── Apply site config (logo, site name, feedback email) ───────
+    fetch('/api/site-config').then(r => r.json()).then(cfg => {
+      if (cfg.siteName) {
+        const el = document.getElementById('navSiteNameText');
+        if (el) el.textContent = cfg.siteName;
+        document.title = document.title.replace(/wxpost/g, cfg.siteName);
+      }
+      const vEl = document.getElementById('navVersionText');
+      if (vEl) vEl.textContent = cfg.version || '';
+      if (cfg.logoUrl) {
+        const img = document.getElementById('navLogoImg');
+        const icon = document.getElementById('navLogoIcon');
+        if (img) { img.src = cfg.logoUrl; img.style.display = ''; }
+        if (icon) icon.style.display = 'none';
+      }
+      if (cfg.feedbackEmail) {
+        const link = document.getElementById('feedbackLink');
+        if (link) link.href = 'mailto:' + cfg.feedbackEmail;
+      }
+    }).catch(() => {});
+
+    // Sync htmlOutput2 with htmlOutput
+    const htmlOutput = document.getElementById('htmlOutput');
+    const htmlOutput2 = document.getElementById('htmlOutput2');
+    if (htmlOutput && htmlOutput2) {
+      new MutationObserver(() => { htmlOutput2.value = htmlOutput.value; })
+        .observe(htmlOutput, { attributes: true, childList: true, subtree: true, characterData: true });
+    }
+  </script>
+
+  <script src="./app.js"></script>
+  <script src="./auth.js"></script>
+</body>
+</html>

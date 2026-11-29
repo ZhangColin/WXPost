@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI 智能评分报告 - wxpost</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-tint": "#3755c3",
+                    "primary": "#00288e",
+                    "on-secondary-container": "#596373",
+                    "secondary-container": "#d6e0f3",
+                    "primary-fixed": "#dde1ff",
+                    "surface-container-highest": "#e1e2e4",
+                    "on-tertiary-fixed": "#001f26",
+                    "on-primary-container": "#a8b8ff",
+                    "outline": "#757684",
+                    "primary-container": "#1e40af",
+                    "surface-bright": "#f8f9fb",
+                    "tertiary-fixed-dim": "#4cd7f6",
+                    "text-secondary": "#4B5563",
+                    "surface-container-low": "#f3f4f6",
+                    "on-tertiary-fixed-variant": "#004e5c",
+                    "on-primary": "#ffffff",
+                    "surface": "#f8f9fb",
+                    "inverse-surface": "#2e3132",
+                    "surface-container-high": "#e7e8ea",
+                    "tertiary-container": "#005362",
+                    "surface-dim": "#d9dadc",
+                    "tertiary-fixed": "#acedff",
+                    "primary-fixed-dim": "#b8c4ff",
+                    "secondary": "#555f6f",
+                    "inverse-on-surface": "#f0f1f3",
+                    "on-primary-fixed": "#001453",
+                    "on-secondary-fixed": "#121c2a",
+                    "on-secondary": "#ffffff",
+                    "surface-variant": "#e1e2e4",
+                    "surface-card": "#FFFFFF",
+                    "on-background": "#191c1e",
+                    "on-error-container": "#93000a",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed-variant": "#3d4756",
+                    "on-surface": "#191c1e",
+                    "surface-container": "#edeef0",
+                    "error-container": "#ffdad6",
+                    "inverse-primary": "#b8c4ff",
+                    "on-surface-variant": "#444653",
+                    "secondary-fixed": "#d9e3f6",
+                    "on-tertiary": "#ffffff",
+                    "border-subtle": "#E5E7EB",
+                    "error": "#ba1a1a",
+                    "background": "#f8f9fb",
+                    "on-error": "#ffffff",
+                    "outline-variant": "#c4c5d5",
+                    "secondary-fixed-dim": "#bdc7d9",
+                    "tertiary": "#003a46",
+                    "on-tertiary-container": "#3cccea",
+                    "on-primary-fixed-variant": "#173bab",
+                    "text-primary": "#111827"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.25rem",
+                    "lg": "0.5rem",
+                    "xl": "0.75rem",
+                    "full": "9999px"
+            },
+            "spacing": {
+                    "stack-sm": "8px",
+                    "container-max-width": "1280px",
+                    "stack-md": "16px",
+                    "stack-lg": "32px",
+                    "margin-page": "40px",
+                    "gutter": "24px",
+                    "unit": "4px"
+            },
+            "fontFamily": {
+                    "headline-md": ["Inter"],
+                    "display-lg": ["Inter"],
+                    "body-lg": ["Inter"],
+                    "headline-lg": ["Inter"],
+                    "headline-lg-mobile": ["Inter"],
+                    "body-md": ["Inter"],
+                    "label-bold": ["Inter"]
+            },
+            "fontSize": {
+                    "headline-md": ["20px", {"lineHeight": "28px", "fontWeight": "600"}],
+                    "display-lg": ["36px", {"lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700"}],
+                    "body-lg": ["16px", {"lineHeight": "24px", "fontWeight": "400"}],
+                    "headline-lg": ["28px", {"lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600"}],
+                    "headline-lg-mobile": ["24px", {"lineHeight": "32px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "20px", "fontWeight": "400"}],
+                    "label-bold": ["12px", {"lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600"}]
+            }
+          }
+        }
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+          font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+    </style>
+</head>
+<body class="bg-background text-on-surface antialiased min-h-screen overflow-hidden">
+<!-- TopNavBar -->
+<nav class="fixed top-0 left-0 right-0 h-16 bg-surface border-b border-border-subtle z-50 flat no shadows flex justify-between items-center w-full px-margin-page py-stack-md mx-auto">
+<div class="flex items-center gap-stack-lg">
+<span class="font-headline-lg text-headline-lg font-black text-primary">wxpost</span>
+<div class="hidden md:flex items-center gap-stack-md">
+<a class="text-on-surface-variant hover:text-primary font-body-md text-body-md transition-colors" href="#">产品</a>
+<a class="text-on-surface-variant hover:text-primary font-body-md text-body-md transition-colors" href="#">教程</a>
+<a class="text-on-surface-variant hover:text-primary font-body-md text-body-md transition-colors" href="#">常见问题</a>
+</div>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="text-primary font-label-bold text-label-bold px-4 py-2 hover:bg-surface-container-low transition-colors rounded-lg">载入示例</button>
+<button class="bg-primary-container text-on-primary-container font-label-bold text-label-bold px-4 py-2 rounded-lg hover:brightness-110 transition-all shadow-sm">打开公众号后台</button>
+<div class="flex gap-2 ml-2 border-l border-border-subtle pl-4">
+<button class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low p-2 rounded-full"><span class="material-symbols-outlined">settings</span></button>
+<button class="text-on-surface-variant hover:text-primary transition-colors hover:bg-surface-container-low p-2 rounded-full"><span class="material-symbols-outlined">smart_toy</span></button>
+</div>
+<div class="w-8 h-8 rounded-full bg-surface-container-highest border border-border-subtle overflow-hidden ml-2 flex items-center justify-center">
+<span class="material-symbols-outlined text-on-surface-variant text-sm">person</span>
+</div>
+</div>
+</nav>
+<div class="flex pt-16 h-screen w-full">
+<!-- SideNavBar -->
+<aside class="fixed left-0 top-16 h-[calc(100vh-64px)] w-[320px] bg-surface-container-low border-r border-border-subtle flex flex-col p-stack-md shadow-sm z-40 overflow-y-auto transition-all duration-200 ease-in-out">
+<div class="mb-stack-lg px-2 pt-2">
+<div class="flex items-center gap-3 mb-2">
+<div class="w-8 h-8 bg-primary rounded shadow-sm flex items-center justify-center text-on-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">dashboard</span>
+</div>
+<span class="font-headline-md text-headline-md font-bold text-primary">工作台</span>
+</div>
+<div class="text-text-secondary font-label-bold text-label-bold">AI 自动排版阶段</div>
+</div>
+<nav class="flex-1 flex flex-col gap-2">
+<!-- Inactive Tab 1 -->
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined text-secondary group-hover:text-primary transition-colors">edit_note</span>
+<span class="font-label-bold text-label-bold">输入文章</span>
+</a>
+<!-- Inactive Tab 2 -->
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined text-secondary group-hover:text-primary transition-colors">psychology</span>
+<span class="font-label-bold text-label-bold">智能决策</span>
+</a>
+<!-- Active Tab -->
+<a class="flex items-center gap-3 px-3 py-2.5 bg-primary-container text-on-primary-container rounded-lg font-bold shadow-sm transition-all duration-200 ease-in-out scale-[0.98]" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">star_rate</span>
+<span class="font-label-bold text-label-bold">AI 评分</span>
+</a>
+<!-- Inactive Tab 4 -->
+<a class="flex items-center gap-3 px-3 py-2 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-colors group" href="#">
+<span class="material-symbols-outlined text-secondary group-hover:text-primary transition-colors">visibility</span>
+<span class="font-label-bold text-label-bold">预览预览</span>
+</a>
+</nav>
+<div class="mt-auto pt-stack-md border-t border-border-subtle flex flex-col gap-2">
+<button class="w-full bg-surface-card border border-border-subtle text-primary font-label-bold text-label-bold py-2 rounded-lg hover:bg-surface-container transition-colors shadow-sm mb-4">智能排版</button>
+<a class="flex items-center gap-3 px-3 py-1.5 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-secondary text-sm">help</span>
+<span class="font-label-bold text-label-bold text-xs">帮助中心</span>
+</a>
+<a class="flex items-center gap-3 px-3 py-1.5 text-on-surface-variant hover:bg-surface-container-highest rounded-lg transition-colors" href="#">
+<span class="material-symbols-outlined text-secondary text-sm">feedback</span>
+<span class="font-label-bold text-label-bold text-xs">反馈建议</span>
+</a>
+</div>
+</aside>
+<!-- Main Canvas -->
+<main class="flex-1 ml-[320px] p-margin-page overflow-y-auto bg-background">
+<div class="max-w-container-max-width mx-auto flex flex-col gap-stack-lg pb-stack-lg">
+<!-- Header Section -->
+<header class="flex items-end justify-between border-b border-border-subtle pb-stack-md">
+<div>
+<div class="flex items-center gap-3 mb-2">
+<h1 class="font-display-lg text-display-lg text-text-primary">AI 智能评分报告</h1>
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-bold text-label-bold mt-2">优质内容</span>
+</div>
+<p class="font-body-md text-body-md text-text-secondary">基于微信公众平台阅读体验标准及品牌资产规范生成。</p>
+</div>
+<div class="text-right">
+<div class="font-body-md text-body-md text-text-secondary mb-1">综合得分</div>
+<div class="flex items-baseline gap-1 text-primary">
+<span class="text-5xl font-bold tracking-tight">92</span>
+<span class="font-headline-md text-headline-md text-outline">/100</span>
+</div>
+</div>
+</header>
+<!-- Dimension Cards (Bento style) -->
+<section class="grid grid-cols-4 gap-gutter">
+<!-- Card 1 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm relative overflow-hidden">
+<div class="absolute top-0 right-0 p-3 opacity-10">
+<span class="material-symbols-outlined text-5xl">dashboard_customize</span>
+</div>
+<div class="font-label-bold text-label-bold text-text-secondary mb-1">Layout Balance</div>
+<h3 class="font-headline-md text-headline-md text-text-primary mb-4">排版平衡</h3>
+<div class="flex items-end justify-between">
+<span class="font-headline-lg text-headline-lg text-primary">95</span>
+<span class="font-body-md text-body-md text-outline mb-1">/100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 95%;"></div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm relative overflow-hidden">
+<div class="font-label-bold text-label-bold text-text-secondary mb-1">Readability</div>
+<h3 class="font-headline-md text-headline-md text-text-primary mb-4">阅读易感</h3>
+<div class="flex items-end justify-between">
+<span class="font-headline-lg text-headline-lg text-primary">88</span>
+<span class="font-body-md text-body-md text-outline mb-1">/100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 88%;"></div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm relative overflow-hidden">
+<div class="font-label-bold text-label-bold text-text-secondary mb-1">Brand Consistency</div>
+<h3 class="font-headline-md text-headline-md text-text-primary mb-4">品牌一致性</h3>
+<div class="flex items-end justify-between">
+<span class="font-headline-lg text-headline-lg text-primary">92</span>
+<span class="font-body-md text-body-md text-outline mb-1">/100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 92%;"></div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-md shadow-sm relative overflow-hidden">
+<div class="font-label-bold text-label-bold text-text-secondary mb-1">Visual Richness</div>
+<h3 class="font-headline-md text-headline-md text-text-primary mb-4">视觉丰富度</h3>
+<div class="flex items-end justify-between">
+<span class="font-headline-lg text-headline-lg text-primary">85</span>
+<span class="font-body-md text-body-md text-outline mb-1">/100</span>
+</div>
+<div class="w-full bg-surface-container-highest h-1.5 rounded-full mt-3 overflow-hidden">
+<div class="bg-primary h-full rounded-full" style="width: 85%;"></div>
+</div>
+</div>
+</section>
+<!-- Deep Analysis Layout -->
+<div class="grid grid-cols-12 gap-gutter mt-stack-sm">
+<!-- Left Column: Suggestions List -->
+<div class="col-span-8 flex flex-col gap-stack-md">
+<h2 class="font-headline-md text-headline-md text-text-primary border-b border-border-subtle pb-2">优化建议明细</h2>
+<!-- Suggestion Item 1 -->
+<div class="bg-surface-card border border-border-subtle rounded-lg p-4 flex gap-4 shadow-[0px_4px_20px_rgba(0,0,0,0.02)]">
+<div class="shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-tertiary-fixed-dim" style="font-variation-settings: 'FILL' 1;">check_circle</span>
+</div>
+<div>
+<div class="font-body-lg text-body-lg text-text-primary mb-1">标题层级清晰，建议在第二段增加金句卡片以平衡视觉权重</div>
+<div class="font-body-md text-body-md text-text-secondary">当前文本结构良好，但长文本段落连续出现会导致视觉疲劳。插入设计规范中的“金句引用”组件可以打破单调感。</div>
+</div>
+</div>
+<!-- Suggestion Item 2 -->
+<div class="bg-surface-card border border-border-subtle rounded-lg p-4 flex gap-4 shadow-[0px_4px_20px_rgba(0,0,0,0.02)]">
+<div class="shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-[#F59E0B]" style="font-variation-settings: 'FILL' 1;">warning</span>
+</div>
+<div>
+<div class="font-body-lg text-body-lg text-text-primary mb-1">图片配比合理，但建议统一边框圆角以符合品牌手册</div>
+<div class="font-body-md text-body-md text-text-secondary">检测到正文配图使用了不同的圆角值（0px, 4px, 8px）。品牌一致性规范要求所有内容块配图统一使用 8px 圆角。</div>
+</div>
+</div>
+<!-- Suggestion Item 3 -->
+<div class="bg-surface-card border border-border-subtle rounded-lg p-4 flex gap-4 shadow-[0px_4px_20px_rgba(0,0,0,0.02)]">
+<div class="shrink-0 mt-0.5">
+<span class="material-symbols-outlined text-primary" style="font-variation-settings: 'FILL' 1;">lightbulb</span>
+</div>
+<div>
+<div class="font-body-lg text-body-lg text-text-primary mb-1">段落行间距建议增加 0.1em 以提升移动端阅读体验</div>
+<div class="font-body-md text-body-md text-text-secondary">当前行距在紧凑型屏幕下略显局促。基于字号 15px，建议行高调整至 1.7 - 1.8 之间最佳。</div>
+</div>
+</div>
+</div>
+<!-- Right Column: Preview & Actions -->
+<div class="col-span-4 flex flex-col gap-stack-md">
+<div class="bg-surface-card border border-border-subtle rounded-xl p-4 shadow-sm flex flex-col items-center">
+<div class="font-label-bold text-label-bold text-text-secondary w-full text-left mb-3">区域热力图概览</div>
+<!-- Mock Phone Screen Preview -->
+<div class="w-full aspect-[9/16] bg-surface-container-low border border-border-subtle rounded-lg overflow-hidden relative shadow-inner p-3 flex flex-col gap-2 opacity-80 hover:opacity-100 transition-opacity">
+<!-- Mock header -->
+<div class="w-3/4 h-4 bg-outline-variant rounded-sm mb-2"></div>
+<!-- Mock Text Block 1 -->
+<div class="w-full h-2 bg-surface-dim rounded-sm"></div>
+<div class="w-full h-2 bg-surface-dim rounded-sm"></div>
+<div class="w-5/6 h-2 bg-surface-dim rounded-sm mb-2"></div>
+<!-- Highlight Marker 1 (Suggestion 1) -->
+<div class="relative w-full h-12 border border-dashed border-tertiary-fixed-dim bg-tertiary-fixed-dim/10 rounded flex items-center justify-center mb-2">
+<span class="font-label-bold text-[10px] text-tertiary-container">建议插入卡片</span>
+</div>
+<!-- Mock Image -->
+<div class="w-full h-24 bg-outline-variant rounded-none relative mb-2">
+<!-- Highlight Marker 2 (Suggestion 2) -->
+<div class="absolute inset-0 border-2 border-[#F59E0B] rounded-none"></div>
+</div>
+<!-- Mock Text Block 2 (Suggestion 3) -->
+<div class="p-1 bg-primary/5 rounded border border-primary/20">
+<div class="w-full h-1.5 bg-surface-dim rounded-sm mb-1"></div>
+<div class="w-full h-1.5 bg-surface-dim rounded-sm mb-1"></div>
+<div class="w-4/5 h-1.5 bg-surface-dim rounded-sm"></div>
+</div>
+</div>
+</div>
+<!-- Action Bar -->
+<div class="flex flex-col gap-3 mt-auto">
+<button class="w-full bg-primary-container text-on-primary-container hover:brightness-110 font-body-lg text-body-lg py-3 rounded-lg shadow-[0px_4px_10px_rgba(30,64,175,0.2)] transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-sm">auto_awesome</span>
+                                一键优化建议
+                            </button>
+<div class="flex gap-3">
+<button class="flex-1 bg-surface border border-border-subtle text-primary hover:bg-surface-container-low font-body-md text-body-md py-2.5 rounded-lg transition-colors">重新评分</button>
+<button class="flex-1 bg-surface border border-transparent text-text-secondary hover:text-primary hover:bg-surface-container-low font-body-md text-body-md py-2.5 rounded-lg transition-colors">前往预览</button>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+</body></html>

@@ -1,0 +1,24 @@
+{
+  "name": "wechatpostgpt",
+  "version": "0.2.0",
+  "private": true,
+  "description": "AI-assisted WeChat official account article typesetting tool.",
+  "scripts": {
+    "start": "node server.js",
+    "check": "node --check app.js && node --check server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "dependencies": {
+    "@replit/connectors-sdk": "^0.7.0",
+    "bcrypt": "^6.0.0",
+    "jsonwebtoken": "^9.0.3",
+    "marked": "^15.0.12",
+    "pdfmake": "^0.2.23",
+    "pdfmake-chinese": "^0.0.8",
+    "pg": "^8.20.0",
+    "playwright-core": "^1.59.1",
+    "puppeteer": "^24.43.0"
+  }
+}

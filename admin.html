@@ -1,0 +1,1596 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>管理后台 — wxpost</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            "primary": "#00288e", "on-primary": "#ffffff",
+            "primary-container": "#1e40af",
+            "surface": "#f8f9fb", "surface-card": "#FFFFFF",
+            "surface-container-low": "#f3f4f6",
+            "surface-container": "#edeef0",
+            "surface-container-high": "#e7e8ea",
+            "on-surface": "#191c1e",
+            "on-surface-variant": "#444653",
+            "border-subtle": "#E5E7EB",
+            "background": "#f8f9fb", "error": "#ba1a1a",
+          },
+          fontFamily: { sans: ["Inter", "PingFang SC", "Microsoft YaHei", "sans-serif"] },
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Inter', 'PingFang SC', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0,'wght' 400,'GRAD' 0,'opsz' 24; vertical-align: middle; }
+    .icon-fill { font-variation-settings: 'FILL' 1; }
+    .tab-btn { border-bottom: 2px solid transparent; transition: color .15s, border-color .15s; white-space:nowrap; }
+    .tab-btn.active { border-bottom-color: #00288e; color: #00288e; font-weight: 600; }
+    textarea.code { font-family: ui-monospace, 'Cascadia Code', monospace; font-size: 12px; }
+    .rich-editor {
+      min-height: 200px; max-height: 480px; overflow-y: auto;
+      border: 1px solid #E5E7EB; border-radius: 8px; padding: 8px 12px;
+      outline: none; line-height: 1.6; transition: box-shadow 0.15s;
+    }
+    .rich-editor:focus { box-shadow: 0 0 0 2px #00288e; border-color: #00288e; }
+    .rich-editor:empty:before { content: attr(data-placeholder); color: #9ca3af; pointer-events: none; display: block; }
+    .stat-card { background:#fff; border:1px solid #E5E7EB; border-radius:12px; padding:20px 24px; }
+    .bar-wrap { display:flex; align-items:flex-end; gap:3px; height:60px; }
+    .bar { flex:1; background:#93c5fd; border-radius:2px 2px 0 0; min-height:2px; transition:height .3s; }
+    .bar:hover { background:#3b82f6; }
+    .badge { display:inline-flex; align-items:center; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:500; }
+    .badge-free { background:#f3f4f6; color:#374151; }
+    .badge-pro  { background:#eff6ff; color:#1d4ed8; }
+    .badge-team { background:#f0fdf4; color:#15803d; }
+    .badge-disabled { background:#fef2f2; color:#b91c1c; }
+    .badge-draft     { background:#fef9c3; color:#854d0e; }
+    .badge-published { background:#dcfce7; color:#15803d; }
+    .badge-archived  { background:#f3f4f6; color:#6b7280; }
+    .user-row { background:#fff; border:1px solid #E5E7EB; border-radius:10px; padding:14px 16px; display:flex; align-items:center; gap:12px; }
+    .user-row:hover { border-color:#93c5fd; }
+    .card-row { background:#fff; border:1px solid #E5E7EB; border-radius:10px; padding:14px 16px; }
+    .card-row:hover { border-color:#93c5fd; }
+    input[type=text], input[type=email], input[type=url], input[type=number],
+    input[type=date], select, textarea {
+      border: 1px solid #E5E7EB; border-radius:8px; padding:8px 12px;
+      font-size:14px; width:100%; outline:none;
+      transition:box-shadow .15s, border-color .15s; background:#fff;
+    }
+    input[type=checkbox] { width:auto; }
+    input:focus, select:focus, textarea:focus { box-shadow:0 0 0 2px #00288e22; border-color:#00288e; }
+    .field-label { font-size:13px; font-weight:500; color:#444653; margin-bottom:4px; display:block; }
+    .section-header { font-size:15px; font-weight:600; padding-bottom:10px; border-bottom:1px solid #E5E7EB; margin-bottom:16px; }
+    .subtab-btn { padding:6px 14px; border-radius:9999px; font-size:13px; font-weight:500; color:#444653; transition:all .15s; border:1px solid transparent; }
+    .subtab-btn.active { background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; }
+    .subtab-btn:hover:not(.active) { background:#f3f4f6; }
+  </style>
+</head>
+<body class="bg-background text-on-surface min-h-screen flex flex-col">
+
+  <!-- Nav -->
+  <nav class="bg-surface border-b border-border-subtle sticky top-0 z-50">
+    <div class="flex justify-between items-center w-full px-6 py-3 mx-auto max-w-[1500px]">
+      <div class="flex items-center gap-3">
+        <a href="/" class="flex items-center gap-2 text-primary font-black text-lg tracking-tight">
+          <span id="navLogoIcon" class="material-symbols-outlined text-xl icon-fill">auto_awesome</span>
+          <img id="navLogoImg" src="" alt="logo" class="h-6 w-auto object-contain" style="display:none" />
+          wxpost
+        </a>
+        <span class="text-on-surface-variant">/</span>
+        <span class="text-on-surface text-sm font-semibold">管理后台</span>
+      </div>
+      <div class="flex items-center gap-4">
+        <a href="/app" target="_blank" class="text-sm text-on-surface-variant hover:text-primary flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base">open_in_new</span>工作台
+        </a>
+        <button onclick="doLogout()" class="text-sm text-on-surface-variant hover:text-error flex items-center gap-1.5">
+          <span class="material-symbols-outlined text-base">logout</span>退出
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Auth gate -->
+  <div id="authGate" class="hidden flex-1 flex items-center justify-center">
+    <div class="text-center space-y-4">
+      <span class="material-symbols-outlined text-5xl text-on-surface-variant">lock</span>
+      <p class="text-on-surface-variant">仅限管理员访问。请先登录管理员账号。</p>
+      <a href="/" class="inline-block bg-primary text-on-primary px-6 py-2 rounded-lg text-sm">返回首页</a>
+    </div>
+  </div>
+
+  <!-- Main content -->
+  <div id="mainContent" class="hidden flex-1 flex flex-col">
+
+    <!-- Tabs (scrollable) -->
+    <div class="bg-surface-card border-b border-border-subtle overflow-x-auto">
+      <div class="max-w-[1500px] mx-auto px-6 flex gap-0 min-w-max">
+        <button class="tab-btn active px-4 py-3 text-sm" data-tab="stats" onclick="switchTab('stats')">
+          <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">bar_chart</span>数据统计</span>
+        </button>
+        <button class="tab-btn px-4 py-3 text-sm text-on-surface-variant" data-tab="users" onclick="switchTab('users')">
+          <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">group</span>用户管理</span>
+        </button>
+        <button class="tab-btn px-4 py-3 text-sm text-on-surface-variant" data-tab="commerce" onclick="switchTab('commerce')">
+          <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">storefront</span>商业化</span>
+        </button>
+        <button class="tab-btn px-4 py-3 text-sm text-on-surface-variant" data-tab="aimanage" onclick="switchTab('aimanage')">
+          <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">psychology</span>AI管理</span>
+        </button>
+        <button class="tab-btn px-4 py-3 text-sm text-on-surface-variant" data-tab="cases" onclick="switchTab('cases')">
+          <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">collections</span>案例管理</span>
+        </button>
+        <button class="tab-btn px-4 py-3 text-sm text-on-surface-variant" data-tab="pick" onclick="switchTab('pick')">
+          <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">content_copy</span>从成果选取</span>
+        </button>
+        <button class="tab-btn px-4 py-3 text-sm text-on-surface-variant" data-tab="upload" onclick="switchTab('upload')">
+          <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">add_circle</span>新增案例</span>
+        </button>
+        <button class="tab-btn px-4 py-3 text-sm text-on-surface-variant" data-tab="siteconfig" onclick="switchTab('siteconfig')">
+          <span class="flex items-center gap-1.5"><span class="material-symbols-outlined text-base">settings</span>站点配置</span>
+        </button>
+      </div>
+    </div>
+
+    <div class="flex-1 overflow-auto">
+      <div class="max-w-[1500px] mx-auto px-6 py-6">
+
+        <!-- ── TAB: 数据统计 ── -->
+        <div id="tab-stats" class="tab-panel">
+          <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
+            <div class="stat-card"><div class="text-xs text-on-surface-variant mb-1">总用户数</div><div class="text-2xl font-bold" id="kpiUsers">—</div></div>
+            <div class="stat-card"><div class="text-xs text-on-surface-variant mb-1">今日新增用户</div><div class="text-2xl font-bold text-blue-600" id="kpiTodayUsers">—</div></div>
+            <div class="stat-card"><div class="text-xs text-on-surface-variant mb-1">总文章生成数</div><div class="text-2xl font-bold" id="kpiDocs">—</div></div>
+            <div class="stat-card"><div class="text-xs text-on-surface-variant mb-1">今日生成</div><div class="text-2xl font-bold text-green-600" id="kpiTodayDocs">—</div></div>
+            <div class="stat-card"><div class="text-xs text-on-surface-variant mb-1">本周生成</div><div class="text-2xl font-bold text-indigo-600" id="kpiWeekDocs">—</div></div>
+            <div class="stat-card"><div class="text-xs text-on-surface-variant mb-1">已发布案例</div><div class="text-2xl font-bold" id="kpiPublished">—</div></div>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <div class="stat-card lg:col-span-2">
+              <h3 class="text-sm font-semibold mb-3">近 30 天活跃用户（DAU）</h3>
+              <div id="dauChart" class="bar-wrap"></div>
+              <div class="flex justify-between text-xs text-on-surface-variant mt-1">
+                <span id="dauLabelStart"></span><span id="dauLabelEnd"></span>
+              </div>
+            </div>
+            <div class="stat-card">
+              <h3 class="text-sm font-semibold mb-4">会员计划分布</h3>
+              <div id="planBreakdown" class="space-y-3"></div>
+            </div>
+          </div>
+          <div class="stat-card mt-6">
+            <h3 class="text-sm font-semibold mb-3">近 30 天每日文章生成量</h3>
+            <div id="genChart" class="bar-wrap" style="height:80px;"></div>
+            <div class="flex justify-between text-xs text-on-surface-variant mt-1">
+              <span id="genLabelStart"></span><span id="genLabelEnd"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── TAB: 用户管理 ── -->
+        <div id="tab-users" class="tab-panel hidden">
+          <div class="flex items-center justify-between mb-4 gap-3 flex-wrap">
+            <h2 class="text-lg font-semibold">用户列表</h2>
+            <div class="flex items-center gap-2 flex-wrap">
+              <input type="text" id="userSearch" placeholder="搜索邮箱或昵称…" oninput="debounceLoadUsers()" class="w-52 text-sm" />
+              <select id="userPlanFilter" onchange="loadUsers()" class="text-sm w-36">
+                <option value="">全部计划</option>
+                <option value="free">免费</option>
+                <option value="pro">Pro</option>
+                <option value="team">Team</option>
+              </select>
+              <button onclick="loadUsers()" class="text-sm text-on-surface-variant hover:text-primary flex items-center gap-1 px-3 py-1.5 border border-border-subtle rounded-lg">
+                <span class="material-symbols-outlined text-sm">refresh</span>刷新
+              </button>
+            </div>
+          </div>
+          <div id="userTotal" class="text-xs text-on-surface-variant mb-3"></div>
+          <div id="usersList" class="space-y-2"><div class="text-center text-on-surface-variant py-12">加载中…</div></div>
+          <div id="usersPager" class="flex items-center justify-center gap-3 mt-4 hidden">
+            <button onclick="usersPage(-1)" class="text-sm px-4 py-1.5 border border-border-subtle rounded-lg hover:bg-surface-container-low">上一页</button>
+            <span id="usersPageInfo" class="text-sm text-on-surface-variant"></span>
+            <button onclick="usersPage(1)" class="text-sm px-4 py-1.5 border border-border-subtle rounded-lg hover:bg-surface-container-low">下一页</button>
+          </div>
+        </div>
+
+        <!-- ── TAB: 商业化 ── -->
+        <div id="tab-commerce" class="tab-panel hidden">
+          <div class="flex items-center gap-2 mb-5">
+            <button class="subtab-btn active" data-subtab="plans" onclick="switchCommerce('plans')">订阅计划</button>
+            <button class="subtab-btn" data-subtab="orders" onclick="switchCommerce('orders')">付款记录</button>
+          </div>
+
+          <!-- Plans subtab -->
+          <div id="commerce-plans">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-semibold">订阅计划定义</h2>
+              <button onclick="openPlanModal()" class="bg-primary text-on-primary px-4 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">add</span>新建计划
+              </button>
+            </div>
+            <div id="plansList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              <div class="text-center text-on-surface-variant py-12 col-span-3">加载中…</div>
+            </div>
+          </div>
+
+          <!-- Orders subtab -->
+          <div id="commerce-orders" class="hidden">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+              <h2 class="text-base font-semibold">付款记录</h2>
+              <button onclick="openOrderModal()" class="bg-primary text-on-primary px-4 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">add</span>手动记录付款
+              </button>
+            </div>
+            <div id="ordersList" class="space-y-2"><div class="text-center text-on-surface-variant py-12">加载中…</div></div>
+          </div>
+        </div>
+
+        <!-- ── TAB: AI管理 ── -->
+        <div id="tab-aimanage" class="tab-panel hidden">
+          <div class="flex items-center gap-2 mb-5">
+            <button class="subtab-btn active" data-subtab="providers" onclick="switchAi('providers')">供应商</button>
+            <button class="subtab-btn" data-subtab="models" onclick="switchAi('models')">模型</button>
+            <button class="subtab-btn" data-subtab="prompts" onclick="switchAi('prompts')">提示词（版本化）</button>
+          </div>
+
+          <!-- Providers -->
+          <div id="ai-providers">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-semibold">AI 供应商</h2>
+              <button onclick="openProviderModal()" class="bg-primary text-on-primary px-4 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">add</span>新增供应商
+              </button>
+            </div>
+            <div id="providersList" class="space-y-2"><div class="text-center text-on-surface-variant py-12">加载中…</div></div>
+          </div>
+
+          <!-- Models -->
+          <div id="ai-models" class="hidden">
+            <div class="flex items-center justify-between mb-4">
+              <h2 class="text-base font-semibold">模型配置</h2>
+              <button onclick="openModelModal()" class="bg-primary text-on-primary px-4 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">add</span>新增模型
+              </button>
+            </div>
+            <div id="modelsList" class="space-y-2"><div class="text-center text-on-surface-variant py-12">加载中…</div></div>
+          </div>
+
+          <!-- Prompts -->
+          <div id="ai-prompts" class="hidden">
+            <div class="flex items-center justify-between mb-4 flex-wrap gap-3">
+              <h2 class="text-base font-semibold">提示词版本管理</h2>
+              <button onclick="openPromptModal()" class="bg-primary text-on-primary px-4 py-2 rounded-lg text-sm flex items-center gap-1.5">
+                <span class="material-symbols-outlined text-sm">add</span>新建提示词草稿
+              </button>
+            </div>
+            <p class="text-xs text-on-surface-variant mb-4">每个 key 可有多个版本（草稿/已发布/已归档）。发布新版本会自动归档旧版本。</p>
+            <div id="promptsList" class="space-y-2"><div class="text-center text-on-surface-variant py-12">加载中…</div></div>
+          </div>
+        </div>
+
+        <!-- ── TAB: Cases Management ── -->
+        <div id="tab-cases" class="tab-panel hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold">成功案例列表</h2>
+            <button onclick="switchTab('upload')" class="flex items-center gap-2 bg-primary text-on-primary px-4 py-2 rounded-lg text-sm">
+              <span class="material-symbols-outlined text-sm">add</span>新增案例
+            </button>
+          </div>
+          <div id="casesList" class="space-y-3"><div class="text-center text-on-surface-variant py-12">加载中…</div></div>
+        </div>
+
+        <!-- ── TAB: Pick from user docs ── -->
+        <div id="tab-pick" class="tab-panel hidden">
+          <div class="flex items-center justify-between mb-4">
+            <h2 class="text-lg font-semibold">用户历史文档</h2>
+            <div class="flex items-center gap-3">
+              <input type="text" id="docSearch" placeholder="搜索标题…" oninput="filterDocs()" class="w-48 text-sm" />
+              <button onclick="loadUserDocs()" class="text-sm text-on-surface-variant hover:text-primary flex items-center gap-1">
+                <span class="material-symbols-outlined text-sm">refresh</span>刷新
+              </button>
+            </div>
+          </div>
+          <div id="docsList" class="space-y-2"><div class="text-center text-on-surface-variant py-12">加载中…</div></div>
+        </div>
+
+        <!-- ── TAB: Upload ── -->
+        <div id="tab-upload" class="tab-panel hidden">
+          <div class="max-w-2xl">
+            <h2 class="text-lg font-semibold mb-6" id="uploadFormTitle">新增成功案例</h2>
+            <form id="uploadForm" onsubmit="submitCase(event)" class="space-y-5">
+              <input type="hidden" id="editCaseId" value="" />
+              <div>
+                <label class="field-label">案例标题 <span class="text-error">*</span></label>
+                <input type="text" id="caseTitle" required placeholder="如：国际教育机构招生简章" />
+              </div>
+              <div>
+                <label class="field-label">分类</label>
+                <input type="text" id="caseCategory" list="categoryList" placeholder="如：教育、科技、金融…" />
+                <datalist id="categoryList">
+                  <option value="教育"></option><option value="科技"></option><option value="金融"></option>
+                  <option value="企业"></option><option value="文化"></option><option value="医疗"></option><option value="其他"></option>
+                </datalist>
+              </div>
+              <div>
+                <label class="field-label">案例简介</label>
+                <textarea id="caseDesc" rows="3" placeholder="一两句话描述这个案例的亮点…"></textarea>
+              </div>
+              <div>
+                <label class="field-label">排版前内容（HTML，可选）</label>
+                <textarea id="caseBefore" rows="5" class="code" placeholder="<p>原始文章正文 HTML…</p>"></textarea>
+              </div>
+              <div>
+                <label class="field-label">原文链接（可选）</label>
+                <input type="url" id="caseSourceUrl" placeholder="https://mp.weixin.qq.com/…" />
+              </div>
+              <div>
+                <label class="field-label">wxpost 排版后富媒体 <span class="text-error">*</span></label>
+                <div id="caseAfter" contenteditable="true" class="rich-editor" data-placeholder="直接从 wxpost 工作台「复制富媒体」后粘贴到此处…"></div>
+                <div class="flex justify-end mt-1">
+                  <button type="button" onclick="document.getElementById('caseAfter').innerHTML=''" class="text-xs text-on-surface-variant hover:text-error">清空</button>
+                </div>
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="checkbox" id="casePublished" class="rounded" />
+                <label for="casePublished" class="text-sm cursor-pointer">立即发布到成功案例页</label>
+              </div>
+              <div id="uploadMsg" class="hidden text-sm rounded-lg px-4 py-3"></div>
+              <div class="flex gap-3">
+                <button type="submit" class="bg-primary text-on-primary px-6 py-2.5 rounded-lg text-sm font-medium">保存案例</button>
+                <button type="button" onclick="resetForm()" class="border border-border-subtle px-5 py-2.5 rounded-lg text-sm">重置</button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- ── TAB: Site Config ── -->
+        <div id="tab-siteconfig" class="tab-panel hidden">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+
+            <!-- Left: site basics -->
+            <div class="space-y-5">
+              <h2 class="section-header">站点基础配置</h2>
+
+              <!-- Logo -->
+              <div>
+                <label class="field-label">网站 Logo / Favicon</label>
+                <div class="flex items-center gap-4 mb-2">
+                  <img id="logoPreview" src="" alt="Logo 预览" class="w-12 h-12 object-contain rounded border border-border-subtle bg-surface-container-low hidden" />
+                  <label class="cursor-pointer flex items-center gap-2 text-sm bg-primary text-on-primary px-4 py-2 rounded-lg">
+                    <span class="material-symbols-outlined text-sm">upload</span>选择图片
+                    <input type="file" id="logoFileInput" accept="image/png,image/jpeg,image/svg+xml" class="hidden" onchange="previewLogo(this)" />
+                  </label>
+                  <button onclick="uploadLogo()" class="text-sm border border-border-subtle px-4 py-2 rounded-lg">上传</button>
+                </div>
+                <div id="logoMsg" class="hidden rounded-lg px-3 py-2 text-sm mt-1"></div>
+              </div>
+
+              <div><label class="field-label">站点名称</label><input type="text" id="cfgSiteName" placeholder="wxpost" /></div>
+              <div><label class="field-label">版本号</label><input type="text" id="cfgVersion" placeholder="如：V4.0" /></div>
+              <div><label class="field-label">页脚文本</label><input type="text" id="cfgFooterText" placeholder="© 2024 wxpost AI. All rights reserved." /></div>
+              <div><label class="field-label">ICP 备案号（留空不显示）</label><input type="text" id="cfgIcp" placeholder="粤ICP备XXXXXXXX号" /></div>
+              <div><label class="field-label">反馈邮箱</label><input type="email" id="cfgFeedbackEmail" placeholder="feedback@example.com" /></div>
+              <div><label class="field-label">AI 评分 System Prompt（站点默认）</label><textarea id="cfgScorePrompt" rows="7" class="code"></textarea></div>
+              <div><label class="field-label">AI 改写 System Prompt（站点默认）</label><textarea id="cfgRewritePrompt" rows="5" class="code"></textarea></div>
+            </div>
+
+            <!-- Right: AI defaults + Banner -->
+            <div class="space-y-5">
+              <h2 class="section-header">AI 默认参数（服务端备用）</h2>
+              <div><label class="field-label">默认模型</label><input type="text" id="cfgAiModel" placeholder="如：gpt-4o-mini" /></div>
+              <div><label class="field-label">API Base URL</label><input type="text" id="cfgAiBaseUrl" placeholder="https://api.openai.com/v1" /></div>
+              <div class="grid grid-cols-2 gap-4">
+                <div><label class="field-label">Temperature</label><input type="number" id="cfgAiTemp" min="0" max="2" step="0.05" /></div>
+                <div><label class="field-label">Max Tokens</label><input type="number" id="cfgAiMaxTokens" min="256" step="256" /></div>
+              </div>
+
+              <!-- Banner -->
+              <div class="pt-5 border-t border-border-subtle">
+                <h2 class="section-header">全站公告 Banner</h2>
+                <div class="space-y-4">
+                  <div class="flex items-center gap-3">
+                    <input type="checkbox" id="cfgBannerEnabled" class="w-auto rounded" />
+                    <label for="cfgBannerEnabled" class="text-sm font-medium cursor-pointer">开启全站公告横幅</label>
+                  </div>
+                  <div>
+                    <label class="field-label">公告文字</label>
+                    <input type="text" id="cfgBannerText" placeholder="系统维护公告：今晚 22:00-24:00 进行维护，请提前保存工作。" />
+                  </div>
+                  <div>
+                    <label class="field-label">横幅类型</label>
+                    <select id="cfgBannerType">
+                      <option value="info">蓝色（信息）</option>
+                      <option value="warning">黄色（警告/维护）</option>
+                      <option value="error">红色（紧急）</option>
+                      <option value="success">绿色（成功/通知）</option>
+                    </select>
+                  </div>
+                  <div id="bannerPreview" class="hidden rounded-lg px-4 py-3 text-sm"></div>
+                </div>
+              </div>
+
+              <div class="pt-4 border-t border-border-subtle flex gap-3">
+                <button onclick="saveSiteConfig()" class="bg-primary text-on-primary px-6 py-2.5 rounded-lg text-sm font-medium">保存所有配置</button>
+                <button onclick="loadSiteConfig()" class="border border-border-subtle px-5 py-2.5 rounded-lg text-sm">刷新</button>
+              </div>
+              <div id="siteconfigMsg" class="hidden rounded-lg px-3 py-2 text-sm"></div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Modals ── -->
+
+  <!-- User modal -->
+  <div id="userModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="bg-surface-card rounded-xl shadow-xl w-full max-w-md">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+        <h3 class="font-semibold">用户详情 / 会员管理</h3>
+        <button onclick="closeUserModal()"><span class="material-symbols-outlined text-on-surface-variant">close</span></button>
+      </div>
+      <div class="px-6 py-5 space-y-4">
+        <div class="bg-surface-container-low rounded-lg p-3 text-sm">
+          <div class="font-medium" id="modalEmail"></div>
+          <div class="text-on-surface-variant text-xs mt-0.5" id="modalMeta"></div>
+        </div>
+        <div><label class="field-label">会员计划</label>
+          <select id="modalPlan"><option value="free">免费 (free)</option><option value="pro">Pro</option><option value="team">Team</option></select>
+        </div>
+        <div><label class="field-label">到期时间（留空=永不过期）</label><input type="date" id="modalExpires" /></div>
+        <div><label class="field-label">账户状态</label>
+          <select id="modalDisabled"><option value="false">正常</option><option value="true">已禁用</option></select>
+        </div>
+        <div><label class="field-label">管理员权限</label>
+          <select id="modalAdmin"><option value="false">普通用户</option><option value="true">管理员</option></select>
+        </div>
+        <div><label class="field-label">重置密码（留空则不修改）</label>
+          <input type="password" id="modalPassword" placeholder="输入新密码（至少 8 位）" autocomplete="new-password" />
+        </div>
+        <div id="modalMsg" class="hidden text-sm rounded-lg px-3 py-2"></div>
+      </div>
+      <div class="flex justify-end gap-3 px-6 pb-5">
+        <button onclick="closeUserModal()" class="border border-border-subtle px-4 py-2 rounded-lg text-sm">取消</button>
+        <button onclick="saveUserModal()" class="bg-primary text-on-primary px-5 py-2 rounded-lg text-sm font-medium">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Plan modal -->
+  <div id="planModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="bg-surface-card rounded-xl shadow-xl w-full max-w-lg">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+        <h3 class="font-semibold" id="planModalTitle">新建订阅计划</h3>
+        <button onclick="closePlanModal()"><span class="material-symbols-outlined text-on-surface-variant">close</span></button>
+      </div>
+      <div class="px-6 py-5 space-y-4 max-h-[70vh] overflow-y-auto">
+        <input type="hidden" id="planModalId" />
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="field-label">计划代码 (code) <span class="text-error">*</span></label>
+            <input type="text" id="planCode" placeholder="free / pro / team" /></div>
+          <div><label class="field-label">计划名称 <span class="text-error">*</span></label>
+            <input type="text" id="planName" placeholder="免费版" /></div>
+        </div>
+        <div><label class="field-label">描述</label>
+          <textarea id="planDesc" rows="2" placeholder="简短描述…"></textarea></div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="field-label">月付价格（元）</label>
+            <input type="number" id="planPriceMonthly" min="0" step="1" placeholder="0" /></div>
+          <div><label class="field-label">年付价格（元）</label>
+            <input type="number" id="planPriceYearly" min="0" step="1" placeholder="0" /></div>
+        </div>
+        <div><label class="field-label">功能列表（每行一条）</label>
+          <textarea id="planFeatures" rows="5" placeholder="无限文章生成&#10;所有模板&#10;优先客服支持"></textarea>
+          <p class="text-xs text-on-surface-variant mt-1">保存后按行拆分为列表</p>
+        </div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="field-label">排序（数字越小越前）</label>
+            <input type="number" id="planSortOrder" min="0" value="0" /></div>
+          <div class="flex items-end pb-2">
+            <label class="flex items-center gap-2 cursor-pointer">
+              <input type="checkbox" id="planIsActive" checked class="w-auto" />
+              <span class="text-sm">启用此计划</span>
+            </label>
+          </div>
+        </div>
+        <div id="planModalMsg" class="hidden text-sm rounded-lg px-3 py-2"></div>
+      </div>
+      <div class="flex justify-end gap-3 px-6 pb-5">
+        <button onclick="closePlanModal()" class="border border-border-subtle px-4 py-2 rounded-lg text-sm">取消</button>
+        <button onclick="savePlan()" class="bg-primary text-on-primary px-5 py-2 rounded-lg text-sm font-medium">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Order modal -->
+  <div id="orderModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="bg-surface-card rounded-xl shadow-xl w-full max-w-md">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+        <h3 class="font-semibold">手动记录付款</h3>
+        <button onclick="closeOrderModal()"><span class="material-symbols-outlined text-on-surface-variant">close</span></button>
+      </div>
+      <div class="px-6 py-5 space-y-4">
+        <div><label class="field-label">用户邮箱 <span class="text-error">*</span></label>
+          <input type="text" id="orderUserEmail" placeholder="user@example.com" oninput="orderLookupUser()" />
+          <div id="orderUserHint" class="text-xs text-on-surface-variant mt-1"></div></div>
+        <input type="hidden" id="orderUserId" />
+        <div><label class="field-label">订阅计划 <span class="text-error">*</span></label>
+          <select id="orderPlanCode">
+            <option value="free">free — 免费</option>
+            <option value="pro">pro — Pro</option>
+            <option value="team">team — Team</option>
+          </select></div>
+        <div class="grid grid-cols-2 gap-4">
+          <div><label class="field-label">付款金额（元）<span class="text-error">*</span></label>
+            <input type="number" id="orderAmount" min="0" step="0.01" placeholder="0.00" /></div>
+          <div><label class="field-label">付款周期</label>
+            <select id="orderPeriod"><option value="monthly">月付</option><option value="yearly">年付</option><option value="once">一次性</option></select></div>
+        </div>
+        <div><label class="field-label">备注</label>
+          <input type="text" id="orderNote" placeholder="如：微信转账，截图存档" /></div>
+        <div>
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="orderUpdatePlan" checked class="w-auto" />
+            <span class="text-sm">同时升级该用户的会员计划</span>
+          </label>
+        </div>
+        <div id="orderModalMsg" class="hidden text-sm rounded-lg px-3 py-2"></div>
+      </div>
+      <div class="flex justify-end gap-3 px-6 pb-5">
+        <button onclick="closeOrderModal()" class="border border-border-subtle px-4 py-2 rounded-lg text-sm">取消</button>
+        <button onclick="saveOrder()" class="bg-primary text-on-primary px-5 py-2 rounded-lg text-sm font-medium">记录付款</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Provider modal -->
+  <div id="providerModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="bg-surface-card rounded-xl shadow-xl w-full max-w-md">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+        <h3 class="font-semibold">新增 AI 供应商</h3>
+        <button onclick="closeProviderModal()"><span class="material-symbols-outlined text-on-surface-variant">close</span></button>
+      </div>
+      <div class="px-6 py-5 space-y-4">
+        <div><label class="field-label">供应商名称 <span class="text-error">*</span></label>
+          <input type="text" id="providerName" placeholder="如：OpenAI、DeepSeek、字节跳动" /></div>
+        <div><label class="field-label">API Base URL</label>
+          <input type="text" id="providerBaseUrl" placeholder="https://api.openai.com/v1" /></div>
+        <div><label class="field-label">备注</label>
+          <textarea id="providerNotes" rows="2" placeholder="内部使用说明…"></textarea></div>
+        <div id="providerModalMsg" class="hidden text-sm rounded-lg px-3 py-2"></div>
+      </div>
+      <div class="flex justify-end gap-3 px-6 pb-5">
+        <button onclick="closeProviderModal()" class="border border-border-subtle px-4 py-2 rounded-lg text-sm">取消</button>
+        <button onclick="saveProvider()" class="bg-primary text-on-primary px-5 py-2 rounded-lg text-sm font-medium">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Model modal -->
+  <div id="modelModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="bg-surface-card rounded-xl shadow-xl w-full max-w-md">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+        <h3 class="font-semibold">新增模型配置</h3>
+        <button onclick="closeModelModal()"><span class="material-symbols-outlined text-on-surface-variant">close</span></button>
+      </div>
+      <div class="px-6 py-5 space-y-4">
+        <div><label class="field-label">所属供应商</label>
+          <select id="modelProviderId"><option value="">— 不绑定 —</option></select></div>
+        <div><label class="field-label">模型 ID <span class="text-error">*</span></label>
+          <input type="text" id="modelId" placeholder="如：gpt-4o-mini、deepseek-chat" /></div>
+        <div><label class="field-label">显示名称</label>
+          <input type="text" id="modelDisplayName" placeholder="留空则用模型 ID" /></div>
+        <div><label class="field-label">最大 Token 数</label>
+          <input type="number" id="modelMaxTokens" value="4096" min="256" step="256" /></div>
+        <div><label class="field-label">备注</label>
+          <textarea id="modelNotes" rows="2" placeholder="内部说明…"></textarea></div>
+        <div id="modelModalMsg" class="hidden text-sm rounded-lg px-3 py-2"></div>
+      </div>
+      <div class="flex justify-end gap-3 px-6 pb-5">
+        <button onclick="closeModelModal()" class="border border-border-subtle px-4 py-2 rounded-lg text-sm">取消</button>
+        <button onclick="saveModel()" class="bg-primary text-on-primary px-5 py-2 rounded-lg text-sm font-medium">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Prompt modal -->
+  <div id="promptModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
+    <div class="bg-surface-card rounded-xl shadow-xl w-full max-w-xl">
+      <div class="flex items-center justify-between px-6 py-4 border-b border-border-subtle">
+        <h3 class="font-semibold">新建提示词草稿</h3>
+        <button onclick="closePromptModal()"><span class="material-symbols-outlined text-on-surface-variant">close</span></button>
+      </div>
+      <div class="px-6 py-5 space-y-4">
+        <div><label class="field-label">提示词 Key <span class="text-error">*</span></label>
+          <input type="text" id="promptKey" placeholder="如：score_default、rewrite_formal、layout_news" />
+          <p class="text-xs text-on-surface-variant mt-1">用于在代码中引用，建议英文+下划线</p></div>
+        <div><label class="field-label">提示词内容 <span class="text-error">*</span></label>
+          <textarea id="promptContent" rows="10" class="code" placeholder="你是一位专业的微信公众号排版专家…"></textarea></div>
+        <div><label class="field-label">版本说明</label>
+          <input type="text" id="promptNotes" placeholder="如：新增对图文混排的支持" /></div>
+        <div id="promptModalMsg" class="hidden text-sm rounded-lg px-3 py-2"></div>
+      </div>
+      <div class="flex justify-end gap-3 px-6 pb-5">
+        <button onclick="closePromptModal()" class="border border-border-subtle px-4 py-2 rounded-lg text-sm">取消</button>
+        <button onclick="savePrompt()" class="bg-primary text-on-primary px-5 py-2 rounded-lg text-sm font-medium">保存为草稿</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confirm dialog -->
+  <div id="confirmDialog" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-black/40">
+    <div class="bg-surface-card rounded-xl shadow-lg p-6 max-w-sm w-full mx-4">
+      <p id="confirmMsg" class="text-sm text-on-surface mb-6"></p>
+      <div class="flex justify-end gap-3">
+        <button onclick="closeConfirm(false)" class="border border-border-subtle px-4 py-2 rounded-lg text-sm">取消</button>
+        <button id="confirmOk" class="bg-error text-white px-4 py-2 rounded-lg text-sm">确认</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* ─── State ────────────────────────────────────────────────────── */
+    let currentUser = null;
+    let allDocs = [];
+    let editingCaseId = null;
+    let _editingUserId = null;
+    let _usersOffset = 0;
+    const USERS_PER_PAGE = 50;
+    let _userDebounce = null;
+    let _allProviders = [];
+    let _allUsers = [];  // for order user lookup
+
+    /* ─── Auth ─────────────────────────────────────────────────────── */
+    async function checkAuth() {
+      try {
+        const res = await fetch("/api/auth/me");
+        if (!res.ok) throw new Error();
+        const data = await res.json();
+        if (!data.user?.is_admin) throw new Error();
+        currentUser = data.user;
+        document.getElementById("authGate").classList.add("hidden");
+        document.getElementById("mainContent").classList.remove("hidden");
+        document.getElementById("mainContent").classList.add("flex");
+        initAdmin();
+      } catch {
+        document.getElementById("authGate").classList.remove("hidden");
+        document.getElementById("authGate").classList.add("flex");
+      }
+    }
+
+    async function initAdmin() {
+      loadStats();
+      loadCases();
+      loadUserDocs();
+      loadSiteConfig();
+      loadUsers();
+      loadPlans();
+      loadOrders();
+      loadProviders();
+      loadModels();
+      loadPrompts();
+    }
+
+    /* ─── Stats ─────────────────────────────────────────────────────── */
+    async function loadStats() {
+      try {
+        const d = await fetchJson("/api/admin/stats");
+        setText("kpiUsers", d.users ?? "—");
+        setText("kpiTodayUsers", d.todayUsers ?? "—");
+        setText("kpiDocs", d.docs ?? "—");
+        setText("kpiTodayDocs", d.todayDocs ?? "—");
+        setText("kpiWeekDocs", d.weekDocs ?? "—");
+        setText("kpiPublished", d.published ?? "—");
+        renderBarChart("dauChart", d.dauSeries || [], "dauLabelStart", "dauLabelEnd");
+        renderBarChart("genChart", d.genSeries || [], "genLabelStart", "genLabelEnd");
+        renderPlanBreakdown(d.planBreakdown || [], d.users || 0);
+      } catch {}
+    }
+
+    function renderBarChart(elId, series, s1, s2) {
+      const el = document.getElementById(elId);
+      if (!el || !series.length) { if (el) el.innerHTML = '<span class="text-xs text-on-surface-variant">暂无数据</span>'; return; }
+      const max = Math.max(...series.map(s => s.cnt), 1);
+      el.innerHTML = series.map(s => `<div class="bar" style="height:${Math.round((s.cnt/max)*100)}%" title="${s.day}: ${s.cnt}"></div>`).join("");
+      document.getElementById(s1).textContent = series[0]?.day?.slice(5) || "";
+      document.getElementById(s2).textContent = series[series.length-1]?.day?.slice(5) || "";
+    }
+
+    function renderPlanBreakdown(breakdown, total) {
+      const el = document.getElementById("planBreakdown");
+      if (!el) return;
+      const labels = { free:"免费", pro:"Pro", team:"Team" };
+      const bars   = { free:"bg-gray-200", pro:"bg-blue-300", team:"bg-green-300" };
+      el.innerHTML = breakdown.map(b => {
+        const pct = total ? Math.round((b.cnt/total)*100) : 0;
+        return `<div>
+          <div class="flex justify-between text-sm mb-1">
+            <span class="font-medium">${escHtml(labels[b.plan]||b.plan)}</span>
+            <span class="text-on-surface-variant">${b.cnt} <span class="text-xs">(${pct}%)</span></span>
+          </div>
+          <div class="h-2 bg-surface-container rounded-full overflow-hidden">
+            <div class="h-full ${bars[b.plan]||"bg-gray-300"} rounded-full" style="width:${pct}%"></div>
+          </div>
+        </div>`;
+      }).join("") || '<p class="text-xs text-on-surface-variant">暂无数据</p>';
+    }
+
+    /* ─── Users ─────────────────────────────────────────────────────── */
+    function debounceLoadUsers() {
+      clearTimeout(_userDebounce);
+      _userDebounce = setTimeout(() => { _usersOffset = 0; loadUsers(); }, 320);
+    }
+
+    async function loadUsers() {
+      const q = document.getElementById("userSearch")?.value.trim() || "";
+      const plan = document.getElementById("userPlanFilter")?.value || "";
+      const el = document.getElementById("usersList");
+      el.innerHTML = '<div class="text-center text-on-surface-variant py-8">加载中…</div>';
+      try {
+        const params = new URLSearchParams({ limit: USERS_PER_PAGE, offset: _usersOffset });
+        if (q) params.set("q", q);
+        if (plan) params.set("plan", plan);
+        const d = await fetchJson("/api/admin/users?" + params);
+        const users = d.users || [];
+        _allUsers = d.users || [];
+        setText("userTotal", `共 ${d.total||0} 位用户`);
+        el.innerHTML = users.length ? users.map(u => userRowHtml(u)).join("") : '<div class="text-center text-on-surface-variant py-8">无匹配用户。</div>';
+        const pager = document.getElementById("usersPager");
+        if ((d.total||0) > USERS_PER_PAGE) {
+          pager.classList.remove("hidden");
+          const page = Math.floor(_usersOffset/USERS_PER_PAGE)+1, pages = Math.ceil(d.total/USERS_PER_PAGE);
+          setText("usersPageInfo", `第 ${page} / ${pages} 页`);
+        } else { pager.classList.add("hidden"); }
+      } catch (e) { el.innerHTML = `<div class="text-center text-error py-8">加载失败：${escHtml(e.message)}</div>`; }
+    }
+
+    function usersPage(dir) { _usersOffset = Math.max(0, _usersOffset + dir*USERS_PER_PAGE); loadUsers(); }
+
+    function userRowHtml(u) {
+      const planClass = { free:"badge-free", pro:"badge-pro", team:"badge-team" }[u.plan] || "badge-free";
+      const planLabel = { free:"免费", pro:"Pro", team:"Team" }[u.plan] || u.plan;
+      const expires = u.plan_expires_at ? new Date(u.plan_expires_at).toLocaleDateString("zh-CN") : "";
+      return `<div class="user-row">
+        <div class="w-9 h-9 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-sm flex-shrink-0">
+          ${escHtml((u.display_name||u.email||"?").slice(0,1).toUpperCase())}
+        </div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-medium text-sm truncate">${escHtml(u.email)}</span>
+            ${u.display_name ? `<span class="text-xs text-on-surface-variant">${escHtml(u.display_name)}</span>` : ""}
+            <span class="badge ${planClass}">${planLabel}</span>
+            ${u.is_admin ? '<span class="badge bg-purple-100 text-purple-700">管理员</span>' : ""}
+            ${u.is_disabled ? '<span class="badge badge-disabled">已禁用</span>' : ""}
+          </div>
+          <div class="text-xs text-on-surface-variant mt-0.5 flex flex-wrap gap-3">
+            <span>注册：${new Date(u.created_at).toLocaleDateString("zh-CN")}</span>
+            <span>文档：${u.doc_count}</span>
+            ${expires ? `<span>到期：${expires}</span>` : ""}
+          </div>
+        </div>
+        <button onclick="openUserModal(${u.id})" class="text-xs px-3 py-1.5 border border-border-subtle rounded-lg hover:bg-surface-container-low flex-shrink-0">编辑</button>
+      </div>`;
+    }
+
+    async function openUserModal(userId) {
+      let u = _allUsers.find(x => x.id === userId);
+      if (!u) {
+        const d = await fetchJson(`/api/admin/users?q=&limit=500&offset=0`);
+        u = (d.users||[]).find(x => x.id === userId);
+      }
+      if (!u) return;
+      _editingUserId = userId;
+      setText("modalEmail", u.email);
+      setText("modalMeta", `注册于 ${new Date(u.created_at).toLocaleString("zh-CN")} · ${u.doc_count} 篇文档`);
+      document.getElementById("modalPlan").value = u.plan || "free";
+      document.getElementById("modalExpires").value = u.plan_expires_at ? u.plan_expires_at.slice(0,10) : "";
+      document.getElementById("modalDisabled").value = u.is_disabled ? "true" : "false";
+      document.getElementById("modalAdmin").value = u.is_admin ? "true" : "false";
+      document.getElementById("modalPassword").value = "";
+      document.getElementById("modalMsg").classList.add("hidden");
+      document.getElementById("userModal").classList.remove("hidden");
+    }
+
+    function closeUserModal() { document.getElementById("userModal").classList.add("hidden"); _editingUserId = null; }
+
+    async function saveUserModal() {
+      if (!_editingUserId) return;
+      const expiresVal = document.getElementById("modalExpires").value;
+      const newPassword = document.getElementById("modalPassword").value;
+      const msgEl = document.getElementById("modalMsg");
+      if (newPassword && newPassword.length < 8) {
+        showMsg(msgEl, "error", "密码至少 8 位");
+        return;
+      }
+      const payload = {
+        plan: document.getElementById("modalPlan").value,
+        plan_expires_at: expiresVal ? new Date(expiresVal).toISOString() : null,
+        is_disabled: document.getElementById("modalDisabled").value === "true",
+        is_admin: document.getElementById("modalAdmin").value === "true",
+      };
+      if (newPassword) payload.password = newPassword;
+      try {
+        const res = await fetch(`/api/admin/users/${_editingUserId}`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+        if (!res.ok) throw new Error((await res.json()).error || "保存失败");
+        showMsg(msgEl, "success", "已保存。"); loadUsers();
+        setTimeout(closeUserModal, 800);
+      } catch (e) { showMsg(msgEl, "error", e.message); }
+    }
+
+    /* ─── Plans ─────────────────────────────────────────────────────── */
+    let _plans = [];
+    async function loadPlans() {
+      const el = document.getElementById("plansList");
+      try {
+        const d = await fetchJson("/api/admin/plans");
+        _plans = d.plans || [];
+        populatePlanSelects();
+        el.innerHTML = _plans.length ? _plans.map(planCardHtml).join("") : '<div class="text-center text-on-surface-variant py-12 col-span-3">暂无计划，点击「新建计划」。</div>';
+      } catch (e) { el.innerHTML = `<div class="text-center text-error py-12 col-span-3">${e.message}</div>`; }
+    }
+
+    function planCardHtml(p) {
+      const features = Array.isArray(p.features) ? p.features : [];
+      return `<div class="stat-card flex flex-col gap-3">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="font-bold text-base">${escHtml(p.name)}</span>
+            <span class="ml-2 text-xs bg-surface-container px-2 py-0.5 rounded-full font-mono">${escHtml(p.code)}</span>
+            ${!p.is_active ? '<span class="ml-1 text-xs bg-red-50 text-red-600 px-2 py-0.5 rounded-full">已停用</span>' : ''}
+          </div>
+          <div class="flex gap-1">
+            <button onclick="editPlan(${p.id})" class="text-xs px-2.5 py-1 border border-border-subtle rounded-lg hover:bg-surface-container-low">编辑</button>
+            <button onclick="deletePlan(${p.id})" class="text-xs px-2.5 py-1 border border-border-subtle rounded-lg text-error hover:bg-red-50">删除</button>
+          </div>
+        </div>
+        ${p.description ? `<p class="text-sm text-on-surface-variant">${escHtml(p.description)}</p>` : ''}
+        <div class="text-sm">
+          <span class="font-semibold">¥${p.price_monthly}</span><span class="text-on-surface-variant text-xs">/月</span>
+          ${p.price_yearly ? `<span class="ml-2 font-semibold">¥${p.price_yearly}</span><span class="text-on-surface-variant text-xs">/年</span>` : ''}
+        </div>
+        ${features.length ? `<ul class="text-xs text-on-surface-variant space-y-1">${features.map(f=>`<li class="flex items-center gap-1.5"><span class="material-symbols-outlined text-green-500 text-sm">check</span>${escHtml(f)}</li>`).join("")}</ul>` : ''}
+      </div>`;
+    }
+
+    function openPlanModal(p = null) {
+      document.getElementById("planModalId").value = p ? p.id : "";
+      document.getElementById("planModalTitle").textContent = p ? "编辑订阅计划" : "新建订阅计划";
+      document.getElementById("planCode").value = p?.code || "";
+      document.getElementById("planCode").disabled = !!p;
+      document.getElementById("planName").value = p?.name || "";
+      document.getElementById("planDesc").value = p?.description || "";
+      document.getElementById("planPriceMonthly").value = p?.price_monthly ?? "";
+      document.getElementById("planPriceYearly").value = p?.price_yearly ?? "";
+      document.getElementById("planFeatures").value = Array.isArray(p?.features) ? p.features.join("\n") : "";
+      document.getElementById("planSortOrder").value = p?.sort_order ?? 0;
+      document.getElementById("planIsActive").checked = p ? !!p.is_active : true;
+      document.getElementById("planModalMsg").classList.add("hidden");
+      document.getElementById("planModal").classList.remove("hidden");
+    }
+    function closePlanModal() { document.getElementById("planModal").classList.add("hidden"); }
+
+    function editPlan(id) {
+      const p = _plans.find(x => x.id === id);
+      if (p) openPlanModal(p);
+    }
+
+    async function savePlan() {
+      const id = document.getElementById("planModalId").value;
+      const features = document.getElementById("planFeatures").value.split("\n").map(s=>s.trim()).filter(Boolean);
+      const payload = {
+        code: document.getElementById("planCode").value.trim(),
+        name: document.getElementById("planName").value.trim(),
+        description: document.getElementById("planDesc").value.trim(),
+        price_monthly: parseInt(document.getElementById("planPriceMonthly").value)||0,
+        price_yearly: parseInt(document.getElementById("planPriceYearly").value)||0,
+        features,
+        sort_order: parseInt(document.getElementById("planSortOrder").value)||0,
+        is_active: document.getElementById("planIsActive").checked,
+      };
+      const msgEl = document.getElementById("planModalMsg");
+      try {
+        const res = await fetch(id ? `/api/admin/plans/${id}` : "/api/admin/plans", {
+          method: id ? "PUT" : "POST", headers: {"Content-Type":"application/json"}, body: JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error((await res.json()).error || "保存失败");
+        showMsg(msgEl, "success", "已保存。"); loadPlans();
+        setTimeout(closePlanModal, 600);
+      } catch (e) { showMsg(msgEl, "error", e.message); }
+    }
+
+    function deletePlan(id) {
+      showConfirm("确定删除此计划？已使用该计划的用户不受影响。", async () => {
+        await fetch(`/api/admin/plans/${id}`, { method:"DELETE" });
+        loadPlans();
+      });
+    }
+
+    function populatePlanSelects() {
+      const sel = document.getElementById("orderPlanCode");
+      if (!sel) return;
+      sel.innerHTML = _plans.length
+        ? _plans.map(p => `<option value="${escHtml(p.code)}">${escHtml(p.code)} — ${escHtml(p.name)}</option>`).join("")
+        : '<option value="free">free</option><option value="pro">pro</option><option value="team">team</option>';
+    }
+
+    /* ─── Orders ─────────────────────────────────────────────────────── */
+    async function loadOrders() {
+      const el = document.getElementById("ordersList");
+      try {
+        const d = await fetchJson("/api/admin/orders?limit=100");
+        const orders = d.orders || [];
+        el.innerHTML = orders.length ? orders.map(orderRowHtml).join("") : '<div class="text-center text-on-surface-variant py-12">暂无付款记录。</div>';
+      } catch (e) { el.innerHTML = `<div class="text-center text-error py-12">${e.message}</div>`; }
+    }
+
+    function orderRowHtml(o) {
+      const amtYuan = (o.amount / 1).toFixed(2);
+      const created = new Date(o.created_at).toLocaleString("zh-CN");
+      const periodLabel = { monthly:"月付", yearly:"年付", once:"一次性" }[o.period] || o.period;
+      return `<div class="card-row flex items-center gap-4">
+        <span class="material-symbols-outlined text-green-500 text-xl flex-shrink-0">payments</span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-medium text-sm">${escHtml(o.user_email||"—")}</span>
+            <span class="badge bg-blue-50 text-blue-700">${escHtml(o.plan_code)}</span>
+            <span class="text-xs text-on-surface-variant">${periodLabel}</span>
+          </div>
+          <div class="text-xs text-on-surface-variant mt-0.5 flex gap-3 flex-wrap">
+            <span class="font-semibold text-green-700">¥${amtYuan}</span>
+            <span>${created}</span>
+            ${o.created_by_email ? `<span>记录人：${escHtml(o.created_by_email)}</span>` : ""}
+            ${o.note ? `<span class="italic">${escHtml(o.note)}</span>` : ""}
+          </div>
+        </div>
+      </div>`;
+    }
+
+    let _orderLookupTimeout = null;
+    function orderLookupUser() {
+      clearTimeout(_orderLookupTimeout);
+      _orderLookupTimeout = setTimeout(async () => {
+        const q = document.getElementById("orderUserEmail").value.trim();
+        const hint = document.getElementById("orderUserHint");
+        document.getElementById("orderUserId").value = "";
+        if (!q) { hint.textContent = ""; return; }
+        try {
+          const d = await fetchJson(`/api/admin/users?q=${encodeURIComponent(q)}&limit=5`);
+          const u = (d.users||[])[0];
+          if (u && u.email.toLowerCase() === q.toLowerCase()) {
+            document.getElementById("orderUserId").value = u.id;
+            hint.textContent = `✓ 找到用户：${u.display_name||""} (ID ${u.id})，当前计划：${u.plan}`;
+            hint.className = "text-xs text-green-600 mt-1";
+          } else {
+            hint.textContent = `未找到邮箱完全匹配的用户`;
+            hint.className = "text-xs text-amber-600 mt-1";
+          }
+        } catch { hint.textContent = ""; }
+      }, 400);
+    }
+
+    function openOrderModal() {
+      document.getElementById("orderUserEmail").value = "";
+      document.getElementById("orderUserId").value = "";
+      document.getElementById("orderUserHint").textContent = "";
+      document.getElementById("orderUserHint").className = "text-xs text-on-surface-variant mt-1";
+      document.getElementById("orderAmount").value = "";
+      document.getElementById("orderNote").value = "";
+      document.getElementById("orderPeriod").value = "monthly";
+      document.getElementById("orderUpdatePlan").checked = true;
+      document.getElementById("orderModalMsg").classList.add("hidden");
+      populatePlanSelects();
+      document.getElementById("orderModal").classList.remove("hidden");
+    }
+    function closeOrderModal() { document.getElementById("orderModal").classList.add("hidden"); }
+
+    async function saveOrder() {
+      const userId = document.getElementById("orderUserId").value;
+      const email  = document.getElementById("orderUserEmail").value.trim();
+      const msgEl  = document.getElementById("orderModalMsg");
+      if (!userId) { showMsg(msgEl, "error", "请输入完整的用户邮箱（需精确匹配）。"); return; }
+      const amtRaw = parseFloat(document.getElementById("orderAmount").value);
+      if (!amtRaw || amtRaw <= 0) { showMsg(msgEl, "error", "付款金额必须大于 0。"); return; }
+      const planCode = document.getElementById("orderPlanCode").value;
+      const payload = {
+        user_id: parseInt(userId),
+        plan_code: planCode,
+        amount: Math.round(amtRaw),
+        currency: "CNY",
+        period: document.getElementById("orderPeriod").value,
+        note: document.getElementById("orderNote").value.trim(),
+        status: "paid",
+        update_plan: document.getElementById("orderUpdatePlan").checked,
+      };
+      try {
+        const res = await fetch("/api/admin/orders", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+        if (!res.ok) throw new Error((await res.json()).error || "保存失败");
+        showMsg(msgEl, "success", "付款记录已保存。");
+        loadOrders(); loadUsers();
+        setTimeout(closeOrderModal, 800);
+      } catch (e) { showMsg(msgEl, "error", e.message); }
+    }
+
+    function switchCommerce(sub) {
+      ["plans","orders"].forEach(s => {
+        document.getElementById(`commerce-${s}`).classList.toggle("hidden", s !== sub);
+      });
+      document.querySelectorAll("[data-subtab]").forEach(b => {
+        if (b.closest("#tab-commerce")) b.classList.toggle("active", b.dataset.subtab === sub);
+      });
+    }
+
+    /* ─── AI Providers ────────────────────────────────────────────────── */
+    async function loadProviders() {
+      const el = document.getElementById("providersList");
+      try {
+        const d = await fetchJson("/api/admin/ai/providers");
+        _allProviders = d.providers || [];
+        refreshModelProviderSelect();
+        el.innerHTML = _allProviders.length ? _allProviders.map(providerRowHtml).join("") : '<div class="text-center text-on-surface-variant py-12">暂无供应商，点击「新增供应商」。</div>';
+      } catch (e) { el.innerHTML = `<div class="text-center text-error py-12">${e.message}</div>`; }
+    }
+
+    function providerRowHtml(p) {
+      return `<div class="card-row flex items-center gap-4">
+        <span class="material-symbols-outlined text-indigo-500 text-2xl flex-shrink-0">cloud</span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2">
+            <span class="font-medium">${escHtml(p.name)}</span>
+            ${!p.is_active ? '<span class="badge badge-archived">已停用</span>' : '<span class="badge badge-published">启用</span>'}
+          </div>
+          ${p.base_url ? `<div class="text-xs text-on-surface-variant mt-0.5 font-mono">${escHtml(p.base_url)}</div>` : ''}
+          ${p.notes ? `<div class="text-xs text-on-surface-variant mt-1">${escHtml(p.notes)}</div>` : ''}
+        </div>
+        <button onclick="deleteProvider(${p.id})" class="text-xs px-3 py-1.5 border border-border-subtle rounded-lg text-error hover:bg-red-50 flex-shrink-0">删除</button>
+      </div>`;
+    }
+
+    function openProviderModal() {
+      document.getElementById("providerName").value = "";
+      document.getElementById("providerBaseUrl").value = "";
+      document.getElementById("providerNotes").value = "";
+      document.getElementById("providerModalMsg").classList.add("hidden");
+      document.getElementById("providerModal").classList.remove("hidden");
+    }
+    function closeProviderModal() { document.getElementById("providerModal").classList.add("hidden"); }
+
+    async function saveProvider() {
+      const msgEl = document.getElementById("providerModalMsg");
+      const payload = {
+        name: document.getElementById("providerName").value.trim(),
+        base_url: document.getElementById("providerBaseUrl").value.trim(),
+        notes: document.getElementById("providerNotes").value.trim(),
+      };
+      if (!payload.name) { showMsg(msgEl, "error", "名称必填。"); return; }
+      try {
+        const res = await fetch("/api/admin/ai/providers", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+        if (!res.ok) throw new Error((await res.json()).error || "保存失败");
+        showMsg(msgEl, "success", "供应商已创建。"); loadProviders();
+        setTimeout(closeProviderModal, 600);
+      } catch (e) { showMsg(msgEl, "error", e.message); }
+    }
+
+    function deleteProvider(id) {
+      showConfirm("删除此供应商会同时删除其下所有模型配置。确认删除？", async () => {
+        await fetch(`/api/admin/ai/providers/${id}`, { method:"DELETE" });
+        loadProviders(); loadModels();
+      });
+    }
+
+    /* ─── AI Models ───────────────────────────────────────────────────── */
+    async function loadModels() {
+      const el = document.getElementById("modelsList");
+      try {
+        const d = await fetchJson("/api/admin/ai/models");
+        const models = d.models || [];
+        el.innerHTML = models.length ? models.map(modelRowHtml).join("") : '<div class="text-center text-on-surface-variant py-12">暂无模型配置。</div>';
+      } catch (e) { el.innerHTML = `<div class="text-center text-error py-12">${e.message}</div>`; }
+    }
+
+    function modelRowHtml(m) {
+      return `<div class="card-row flex items-center gap-4">
+        <span class="material-symbols-outlined text-violet-500 text-2xl flex-shrink-0">smart_toy</span>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="font-medium font-mono text-sm">${escHtml(m.model_id)}</span>
+            ${m.display_name && m.display_name !== m.model_id ? `<span class="text-xs text-on-surface-variant">${escHtml(m.display_name)}</span>` : ""}
+            ${m.provider_name ? `<span class="badge bg-indigo-50 text-indigo-700">${escHtml(m.provider_name)}</span>` : ""}
+            <span class="badge ${m.is_enabled ? "badge-published" : "badge-archived"}">${m.is_enabled ? "启用" : "禁用"}</span>
+          </div>
+          <div class="text-xs text-on-surface-variant mt-0.5">Max tokens: ${m.max_tokens}${m.notes ? " · " + escHtml(m.notes) : ""}</div>
+        </div>
+        <div class="flex gap-1 flex-shrink-0">
+          <button onclick="toggleModel(${m.id}, ${m.is_enabled})" class="text-xs px-3 py-1.5 border border-border-subtle rounded-lg hover:bg-surface-container-low">
+            ${m.is_enabled ? "禁用" : "启用"}
+          </button>
+          <button onclick="deleteModel(${m.id})" class="text-xs px-3 py-1.5 border border-border-subtle rounded-lg text-error hover:bg-red-50">删除</button>
+        </div>
+      </div>`;
+    }
+
+    function refreshModelProviderSelect() {
+      const sel = document.getElementById("modelProviderId");
+      if (!sel) return;
+      sel.innerHTML = '<option value="">— 不绑定 —</option>' +
+        _allProviders.map(p => `<option value="${p.id}">${escHtml(p.name)}</option>`).join("");
+    }
+
+    function openModelModal() {
+      refreshModelProviderSelect();
+      document.getElementById("modelId").value = "";
+      document.getElementById("modelDisplayName").value = "";
+      document.getElementById("modelMaxTokens").value = "4096";
+      document.getElementById("modelNotes").value = "";
+      document.getElementById("modelModalMsg").classList.add("hidden");
+      document.getElementById("modelModal").classList.remove("hidden");
+    }
+    function closeModelModal() { document.getElementById("modelModal").classList.add("hidden"); }
+
+    async function saveModel() {
+      const msgEl = document.getElementById("modelModalMsg");
+      const payload = {
+        provider_id: document.getElementById("modelProviderId").value || null,
+        model_id: document.getElementById("modelId").value.trim(),
+        display_name: document.getElementById("modelDisplayName").value.trim(),
+        max_tokens: parseInt(document.getElementById("modelMaxTokens").value)||4096,
+        notes: document.getElementById("modelNotes").value.trim(),
+      };
+      if (!payload.model_id) { showMsg(msgEl, "error", "模型 ID 必填。"); return; }
+      try {
+        const res = await fetch("/api/admin/ai/models", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+        if (!res.ok) throw new Error((await res.json()).error || "保存失败");
+        showMsg(msgEl, "success", "模型已添加。"); loadModels();
+        setTimeout(closeModelModal, 600);
+      } catch (e) { showMsg(msgEl, "error", e.message); }
+    }
+
+    async function toggleModel(id, current) {
+      await fetch(`/api/admin/ai/models/${id}`, { method:"PATCH", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ is_enabled: !current }) });
+      loadModels();
+    }
+
+    function deleteModel(id) {
+      showConfirm("确认删除此模型配置？", async () => {
+        await fetch(`/api/admin/ai/models/${id}`, { method:"DELETE" });
+        loadModels();
+      });
+    }
+
+    function switchAi(sub) {
+      ["providers","models","prompts"].forEach(s => {
+        document.getElementById(`ai-${s}`).classList.toggle("hidden", s !== sub);
+      });
+      document.querySelectorAll("#tab-aimanage [data-subtab]").forEach(b => {
+        b.classList.toggle("active", b.dataset.subtab === sub);
+      });
+      if (sub === "models") loadModels();
+      if (sub === "prompts") loadPrompts();
+      if (sub === "providers") loadProviders();
+    }
+
+    /* ─── AI Prompts ──────────────────────────────────────────────────── */
+    let _prompts = [];
+    async function loadPrompts() {
+      const el = document.getElementById("promptsList");
+      try {
+        const d = await fetchJson("/api/admin/ai/prompts");
+        _prompts = d.prompts || [];
+        renderPrompts(_prompts);
+      } catch (e) { el.innerHTML = `<div class="text-center text-error py-12">${e.message}</div>`; }
+    }
+
+    function renderPrompts(prompts) {
+      const el = document.getElementById("promptsList");
+      if (!prompts.length) { el.innerHTML = '<div class="text-center text-on-surface-variant py-12">暂无提示词。点击「新建提示词草稿」开始。</div>'; return; }
+      // Group by key
+      const grouped = {};
+      prompts.forEach(p => { (grouped[p.prompt_key] = grouped[p.prompt_key] || []).push(p); });
+      el.innerHTML = Object.entries(grouped).map(([key, vers]) => {
+        const versHtml = vers.map(v => promptVersionRow(v)).join("");
+        return `<div class="stat-card">
+          <div class="flex items-center justify-between mb-3">
+            <span class="font-mono font-bold text-sm">${escHtml(key)}</span>
+            <span class="text-xs text-on-surface-variant">${vers.length} 个版本</span>
+          </div>
+          <div class="space-y-2">${versHtml}</div>
+        </div>`;
+      }).join("");
+    }
+
+    function promptVersionRow(v) {
+      const statusBadge = { draft:"badge-draft", published:"badge-published", archived:"badge-archived" }[v.status] || "badge-archived";
+      const statusLabel = { draft:"草稿", published:"已发布", archived:"已归档" }[v.status] || v.status;
+      const time = new Date(v.created_at).toLocaleString("zh-CN");
+      return `<div class="flex items-start gap-3 p-3 rounded-lg bg-surface-container-low">
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="badge ${statusBadge}">${statusLabel}</span>
+            <span class="text-xs font-mono text-on-surface-variant">v${v.version}</span>
+            <span class="text-xs text-on-surface-variant">${time}</span>
+            ${v.notes ? `<span class="text-xs text-on-surface-variant italic">${escHtml(v.notes)}</span>` : ""}
+          </div>
+          <div class="text-xs font-mono text-on-surface-variant mt-1 truncate max-w-xl">${escHtml(v.content.slice(0,120))}${v.content.length > 120 ? "…" : ""}</div>
+        </div>
+        <div class="flex gap-1 flex-shrink-0">
+          ${v.status === "draft" ? `<button onclick="publishPrompt(${v.id})" class="text-xs px-2.5 py-1 bg-primary text-on-primary rounded-lg">发布</button>` : ""}
+          ${v.status === "archived" ? `<button onclick="rollbackPrompt(${v.id})" class="text-xs px-2.5 py-1 border border-border-subtle rounded-lg hover:bg-surface-container">回滚</button>` : ""}
+          ${v.status !== "published" ? `<button onclick="deletePrompt(${v.id})" class="text-xs px-2.5 py-1 border border-border-subtle rounded-lg text-error hover:bg-red-50">删</button>` : ""}
+        </div>
+      </div>`;
+    }
+
+    function openPromptModal() {
+      document.getElementById("promptKey").value = "";
+      document.getElementById("promptContent").value = "";
+      document.getElementById("promptNotes").value = "";
+      document.getElementById("promptModalMsg").classList.add("hidden");
+      document.getElementById("promptModal").classList.remove("hidden");
+    }
+    function closePromptModal() { document.getElementById("promptModal").classList.add("hidden"); }
+
+    async function savePrompt() {
+      const msgEl = document.getElementById("promptModalMsg");
+      const payload = {
+        prompt_key: document.getElementById("promptKey").value.trim(),
+        content: document.getElementById("promptContent").value.trim(),
+        notes: document.getElementById("promptNotes").value.trim(),
+      };
+      if (!payload.prompt_key || !payload.content) { showMsg(msgEl, "error", "Key 和内容必填。"); return; }
+      try {
+        const res = await fetch("/api/admin/ai/prompts", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload) });
+        if (!res.ok) throw new Error((await res.json()).error || "保存失败");
+        showMsg(msgEl, "success", "草稿已保存。"); loadPrompts();
+        setTimeout(closePromptModal, 600);
+      } catch (e) { showMsg(msgEl, "error", e.message); }
+    }
+
+    async function publishPrompt(id) {
+      showConfirm("发布此版本？同一 key 的当前已发布版本将被归档。", async () => {
+        const res = await fetch(`/api/admin/ai/prompts/${id}/publish`, { method:"POST" });
+        if (!res.ok) { alert((await res.json()).error); return; }
+        loadPrompts();
+      });
+    }
+
+    async function rollbackPrompt(id) {
+      showConfirm("将此已归档版本回滚为发布？当前发布版本将被归档。", async () => {
+        const res = await fetch(`/api/admin/ai/prompts/${id}/rollback`, { method:"POST" });
+        if (!res.ok) { alert((await res.json()).error); return; }
+        loadPrompts();
+      });
+    }
+
+    function deletePrompt(id) {
+      showConfirm("确认删除此草稿/归档版本？", async () => {
+        const res = await fetch(`/api/admin/ai/prompts/${id}`, { method:"DELETE" });
+        if (!res.ok) { alert((await res.json()).error); return; }
+        loadPrompts();
+      });
+    }
+
+    /* ─── Cases ──────────────────────────────────────────────────────── */
+    async function loadCases() {
+      const el = document.getElementById("casesList");
+      try {
+        const d = await fetchJson("/api/admin/showcase");
+        const cases = Array.isArray(d.cases) ? d.cases : [];
+        el.innerHTML = cases.length ? cases.map(caseRowHtml).join("") : '<div class="text-center text-on-surface-variant py-12">暂无案例。</div>';
+      } catch (e) { el.innerHTML = `<div class="text-center text-error py-12">${e.message}</div>`; }
+    }
+
+    function caseRowHtml(c) {
+      const scaleStyle = "width:375px;height:512px;transform:scale(0.3);transform-origin:top left;pointer-events:none;overflow:hidden;";
+      const wrapStyle = "width:112px;height:154px;overflow:hidden;border-radius:6px;position:relative;flex-shrink:0;";
+      const pub = c.is_published;
+      return `<div class="bg-surface-card border border-border-subtle rounded-xl p-4 flex gap-4 items-start">
+        ${c.after_html
+          ? `<div style="${wrapStyle}" class="border border-border-subtle hidden sm:block"><div style="${scaleStyle}">${c.after_html}</div></div>`
+          : `<div class="w-28 h-[154px] bg-surface-container-low rounded-lg items-center justify-center text-on-surface-variant hidden sm:flex"><span class="material-symbols-outlined">image</span></div>`}
+        <div class="flex-1 min-w-0">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 class="font-semibold text-base">${escHtml(c.title)}</h3>
+              <div class="flex items-center gap-2 mt-1">
+                ${c.category ? `<span class="text-xs bg-surface-container px-2 py-0.5 rounded-full">${escHtml(c.category)}</span>` : ""}
+                <span class="text-xs px-2 py-0.5 rounded-full ${pub ? "bg-green-50 text-green-700" : "bg-amber-50 text-amber-700"}">${pub ? "已发布" : "未发布"}</span>
+              </div>
+            </div>
+            <div class="flex gap-1 shrink-0">
+              <button onclick="togglePublish(${c.id}, ${pub})" class="text-xs px-2.5 py-1.5 rounded-lg border border-border-subtle hover:bg-surface-container-low">${pub?"取消发布":"发布"}</button>
+              <button onclick="editCase(${c.id})" class="text-xs px-2.5 py-1.5 rounded-lg border border-border-subtle hover:bg-surface-container-low">编辑</button>
+              <button onclick="deleteCase(${c.id})" class="text-xs px-2.5 py-1.5 rounded-lg border border-border-subtle text-error hover:bg-red-50">删除</button>
+            </div>
+          </div>
+          ${c.description ? `<p class="text-sm text-on-surface-variant mt-2 line-clamp-2">${escHtml(c.description)}</p>` : ""}
+          <p class="text-xs text-on-surface-variant mt-2">${new Date(c.created_at).toLocaleString("zh-CN")}</p>
+        </div>
+      </div>`;
+    }
+
+    async function togglePublish(id, current) {
+      await fetch(`/api/admin/showcase/${id}`, { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ is_published: !current }) });
+      loadCases(); loadStats();
+    }
+
+    async function editCase(id) {
+      const d = await fetchJson(`/api/admin/showcase/${id}`);
+      const c = d.case;
+      if (!c) return;
+      editingCaseId = id;
+      document.getElementById("editCaseId").value = id;
+      document.getElementById("uploadFormTitle").textContent = "编辑案例";
+      document.getElementById("caseTitle").value = c.title || "";
+      document.getElementById("caseCategory").value = c.category || "";
+      document.getElementById("caseDesc").value = c.description || "";
+      document.getElementById("caseBefore").value = c.before_html || "";
+      document.getElementById("caseAfter").innerHTML = c.after_html || "";
+      document.getElementById("caseSourceUrl").value = c.source_url || "";
+      document.getElementById("casePublished").checked = !!c.is_published;
+      switchTab("upload");
+    }
+
+    function deleteCase(id) {
+      showConfirm("确定要删除这条案例吗？", async () => {
+        await fetch(`/api/admin/showcase/${id}`, { method:"DELETE" });
+        loadCases(); loadStats();
+      });
+    }
+
+    /* ─── Docs ────────────────────────────────────────────────────────── */
+    async function loadUserDocs() {
+      try {
+        const d = await fetchJson("/api/admin/documents");
+        allDocs = Array.isArray(d.documents) ? d.documents : [];
+        renderDocs(allDocs);
+      } catch (e) { document.getElementById("docsList").innerHTML = `<div class="text-center text-error py-12">${e.message}</div>`; }
+    }
+
+    function filterDocs() {
+      const q = document.getElementById("docSearch").value.toLowerCase();
+      renderDocs(q ? allDocs.filter(d => (d.title||"").toLowerCase().includes(q)) : allDocs);
+    }
+
+    function renderDocs(docs) {
+      const el = document.getElementById("docsList");
+      if (!docs.length) { el.innerHTML = '<div class="text-center text-on-surface-variant py-12">暂无文档。</div>'; return; }
+      el.innerHTML = docs.map(docRowHtml).join("");
+    }
+
+    function docRowHtml(d) {
+      const scaleStyle = "width:375px;height:512px;transform:scale(0.3);transform-origin:top left;pointer-events:none;overflow:hidden;";
+      const wrapStyle = "width:112px;height:154px;overflow:hidden;border-radius:6px;position:relative;flex-shrink:0;";
+      return `<div class="bg-surface-card border border-border-subtle rounded-xl p-4 flex gap-4 items-start">
+        ${d.html_output ? `<div style="${wrapStyle}" class="border border-border-subtle hidden sm:block"><div style="${scaleStyle}">${d.html_output}</div></div>` : `<div class="w-28 h-[154px] bg-surface-container-low rounded-lg flex items-center justify-center text-on-surface-variant hidden sm:flex"><span class="material-symbols-outlined">article</span></div>`}
+        <div class="flex-1 min-w-0">
+          <h3 class="font-semibold truncate">${escHtml(d.title||"未命名")}</h3>
+          <div class="text-xs text-on-surface-variant mt-1 flex flex-wrap gap-3">
+            <span>用户：${escHtml(d.user_email||"—")}</span>
+            <span>${new Date(d.updated_at).toLocaleString("zh-CN")}</span>
+          </div>
+          <div class="mt-3">
+            <button onclick="publishDocAsCase(${d.id})" class="text-sm bg-primary text-on-primary px-4 py-1.5 rounded-lg">发布为成功案例</button>
+          </div>
+        </div>
+      </div>`;
+    }
+
+    function publishDocAsCase(docId) {
+      const doc = allDocs.find(d => d.id === docId);
+      if (!doc) return;
+      editingCaseId = null;
+      document.getElementById("editCaseId").value = "";
+      document.getElementById("uploadFormTitle").textContent = "从文档创建案例";
+      document.getElementById("caseTitle").value = doc.title || "未命名";
+      document.getElementById("caseCategory").value = "";
+      document.getElementById("caseDesc").value = "";
+      document.getElementById("caseBefore").value = doc.content_input ? `<p style="white-space:pre-wrap">${escHtml(doc.content_input)}</p>` : "";
+      document.getElementById("caseAfter").innerHTML = doc.html_output || "";
+      document.getElementById("casePublished").checked = true;
+      switchTab("upload");
+    }
+
+    /* ─── Case form ──────────────────────────────────────────────────── */
+    async function submitCase(e) {
+      e.preventDefault();
+      const msgEl = document.getElementById("uploadMsg");
+      const id = document.getElementById("editCaseId").value;
+      const payload = {
+        title: document.getElementById("caseTitle").value.trim(),
+        category: document.getElementById("caseCategory").value.trim(),
+        description: document.getElementById("caseDesc").value.trim(),
+        before_html: document.getElementById("caseBefore").value,
+        after_html: document.getElementById("caseAfter").innerHTML,
+        source_url: document.getElementById("caseSourceUrl").value.trim(),
+        is_published: document.getElementById("casePublished").checked,
+      };
+      if (!payload.title || !document.getElementById("caseAfter").innerHTML.trim()) {
+        showMsg(msgEl, "error", "标题和排版后内容不能为空。"); return;
+      }
+      try {
+        const res = await fetch(id ? `/api/admin/showcase/${id}` : "/api/admin/showcase", {
+          method: id ? "PUT" : "POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(payload)
+        });
+        if (!res.ok) throw new Error((await res.json()).error || "保存失败");
+        showMsg(msgEl, "success", id ? "案例已更新。" : "案例已创建。");
+        resetForm(); loadCases(); loadStats();
+        setTimeout(() => switchTab("cases"), 800);
+      } catch (err) { showMsg(msgEl, "error", err.message); }
+    }
+
+    function resetForm() {
+      editingCaseId = null;
+      document.getElementById("editCaseId").value = "";
+      document.getElementById("uploadFormTitle").textContent = "新增成功案例";
+      document.getElementById("uploadForm").reset();
+      document.getElementById("caseAfter").innerHTML = "";
+      document.getElementById("uploadMsg").classList.add("hidden");
+    }
+
+    /* ─── Site config ────────────────────────────────────────────────── */
+    let _logoDataUrl = "";
+    const BANNER_COLORS = { info:"bg-blue-50 text-blue-800 border-blue-200", warning:"bg-amber-50 text-amber-800 border-amber-200", error:"bg-red-50 text-red-800 border-red-200", success:"bg-green-50 text-green-800 border-green-200" };
+
+    function updateBannerPreview() {
+      const enabled = document.getElementById("cfgBannerEnabled").checked;
+      const text = document.getElementById("cfgBannerText").value.trim();
+      const type = document.getElementById("cfgBannerType").value;
+      const preview = document.getElementById("bannerPreview");
+      if (!enabled || !text) { preview.classList.add("hidden"); return; }
+      preview.className = `border rounded-lg px-4 py-3 text-sm ${BANNER_COLORS[type]||BANNER_COLORS.info}`;
+      preview.textContent = text;
+    }
+
+    async function loadSiteConfig() {
+      try {
+        const cfg = await fetchJson("/api/admin/site-config");
+        const v = (id, val) => { const el = document.getElementById(id); if (el) el.value = val || ""; };
+        v("cfgSiteName", cfg.siteName);
+        v("cfgVersion", cfg.version);
+        v("cfgFooterText", cfg.footerText);
+        v("cfgIcp", cfg.icp);
+        v("cfgFeedbackEmail", cfg.feedbackEmail);
+        v("cfgScorePrompt", cfg.scorePrompt);
+        v("cfgRewritePrompt", cfg.rewritePrompt);
+        v("cfgAiModel", cfg.aiDefaultModel);
+        v("cfgAiBaseUrl", cfg.aiDefaultBaseUrl);
+        v("cfgAiTemp", cfg.aiDefaultTemp);
+        v("cfgAiMaxTokens", cfg.aiDefaultMaxTokens);
+        // Banner
+        try {
+          const banner = cfg.maintenanceBanner ? JSON.parse(cfg.maintenanceBanner) : {};
+          document.getElementById("cfgBannerEnabled").checked = !!banner.enabled;
+          document.getElementById("cfgBannerText").value = banner.text || "";
+          document.getElementById("cfgBannerType").value = banner.type || "info";
+        } catch {}
+        updateBannerPreview();
+        if (cfg.logoUrl) {
+          const prev = document.getElementById("logoPreview");
+          if (prev) { prev.src = cfg.logoUrl; prev.classList.remove("hidden"); }
+          const navImg = document.getElementById("navLogoImg");
+          if (navImg) { navImg.src = cfg.logoUrl; navImg.style.display = ""; }
+          document.getElementById("navLogoIcon").style.display = "none";
+        }
+      } catch {}
+    }
+
+    async function saveSiteConfig() {
+      const g = (id) => document.getElementById(id)?.value.trim() || "";
+      const banner = {
+        enabled: document.getElementById("cfgBannerEnabled").checked,
+        text: document.getElementById("cfgBannerText").value.trim(),
+        type: document.getElementById("cfgBannerType").value,
+      };
+      const body = {
+        siteName: g("cfgSiteName"), version: g("cfgVersion"),
+        footerText: g("cfgFooterText"), icp: g("cfgIcp"),
+        feedbackEmail: g("cfgFeedbackEmail"),
+        scorePrompt: g("cfgScorePrompt"), rewritePrompt: g("cfgRewritePrompt"),
+        aiDefaultModel: g("cfgAiModel"), aiDefaultBaseUrl: g("cfgAiBaseUrl"),
+        aiDefaultTemp: g("cfgAiTemp"), aiDefaultMaxTokens: g("cfgAiMaxTokens"),
+        maintenanceBanner: JSON.stringify(banner),
+      };
+      const msg = document.getElementById("siteconfigMsg");
+      try {
+        const res = await fetch("/api/admin/site-config", { method:"PUT", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) });
+        if (!res.ok) throw new Error((await res.json()).error || "保存失败");
+        showMsg(msg, "success", "站点配置已保存。");
+        updateBannerPreview();
+      } catch (e) { showMsg(msg, "error", "保存失败：" + e.message); }
+    }
+
+    function previewLogo(input) {
+      const file = input.files?.[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        _logoDataUrl = e.target.result;
+        const img = document.getElementById("logoPreview");
+        if (img) { img.src = _logoDataUrl; img.classList.remove("hidden"); }
+      };
+      reader.readAsDataURL(file);
+    }
+
+    async function uploadLogo() {
+      const msg = document.getElementById("logoMsg");
+      if (!_logoDataUrl) { showMsg(msg, "error", "请先选择图片文件。"); return; }
+      try {
+        const res = await fetch("/api/admin/logo", { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ dataUrl: _logoDataUrl }) });
+        if (!res.ok) throw new Error((await res.json()).error || "上传失败");
+        showMsg(msg, "success", "Logo 已上传。"); _logoDataUrl = "";
+      } catch (e) { showMsg(msg, "error", "上传失败：" + e.message); }
+    }
+
+    /* ─── Banner inputs ───────────────────────────────────────────────── */
+    document.addEventListener("DOMContentLoaded", () => {
+      ["cfgBannerEnabled","cfgBannerText","cfgBannerType"].forEach(id => {
+        const el = document.getElementById(id);
+        if (el) el.addEventListener("input", updateBannerPreview);
+        if (el) el.addEventListener("change", updateBannerPreview);
+      });
+    });
+
+    /* ─── Tab switching ──────────────────────────────────────────────── */
+    function switchTab(name) {
+      document.querySelectorAll(".tab-panel").forEach(p => p.classList.add("hidden"));
+      document.querySelectorAll(".tab-btn").forEach(b => {
+        const active = b.dataset.tab === name;
+        b.classList.toggle("active", active);
+        b.classList.toggle("text-on-surface-variant", !active);
+      });
+      const panel = document.getElementById(`tab-${name}`);
+      if (panel) panel.classList.remove("hidden");
+    }
+
+    /* ─── Confirm dialog ─────────────────────────────────────────────── */
+    let _confirmCb = null;
+    function showConfirm(msg, cb) {
+      document.getElementById("confirmMsg").textContent = msg;
+      _confirmCb = cb;
+      document.getElementById("confirmDialog").classList.remove("hidden");
+      document.getElementById("confirmOk").onclick = () => closeConfirm(true);
+    }
+    function closeConfirm(ok) {
+      document.getElementById("confirmDialog").classList.add("hidden");
+      if (ok && _confirmCb) _confirmCb();
+      _confirmCb = null;
+    }
+
+    /* ─── Shared helpers ─────────────────────────────────────────────── */
+    async function fetchJson(url) {
+      const res = await fetch(url);
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    function setText(id, v) { const el = document.getElementById(id); if (el) el.textContent = v; }
+
+    function showMsg(el, type, text) {
+      el.classList.remove("hidden","bg-green-50","text-green-700","bg-red-50","text-error");
+      el.classList.add(type === "success" ? "bg-green-50" : "bg-red-50", type === "success" ? "text-green-700" : "text-error");
+      el.textContent = text;
+    }
+
+    async function doLogout() {
+      await fetch("/api/auth/logout", { method:"POST" });
+      location.href = "/";
+    }
+
+    function escHtml(s) {
+      return String(s||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+    }
+
+    checkAuth();
+  </script>
+</body>
+</html>

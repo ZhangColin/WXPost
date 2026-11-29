@@ -1,0 +1,345 @@
+财务结算
+customer_service	客服	处理咨询、失败任务、补偿、退款申请；联系方式脱敏
+finance	财务	订单、支付、退款、结算、对账、成本与毛利
+ai_ops	AI运营/算法	模型路由、提示词、评测、成本优化；不可操作支付
+content	内容/品牌运营	网站品牌、文案、SEO、公告；不可查看支付明细
+auditor	审计/只读	查看经营/权限/操作记录；全只读，敏感字段脱敏
+devops	研发运维	Webhook、队列、错误、系统健康；仅技术诊断
+2.2 权限矩阵（模块 × 角色，三级：none / read / write）
+模块	运营	客服	财务	AI运营	内容	审计	研发
+经营看板	read	read	read	read	read	read	read
+用户资料	write	read	read	read	—	read	read
+任务/结果	write	read	read	write	—	read	read
+商品/价格	write	read	read	read	read	read	—
+支付/退款	read	write	write	—	—	read	read
+财务/账本	read	—	write	read	—	read	read
+模型/提示词	read	—	read	write	—	read	read
+网站/CMS	write	read	read	read	write	read	—
+增长/风控	write	read	read	read	read	read	read
+客服工单	write	write	—	—	—	read	—
+审计日志	—	—	read	—	—	read	read
+权限/密钥	—	—	—	—	—	read	read
+审批中心	read	read	write	—	—	read	—
+系统/运维	—	—	—	—	—	read	write
+super_admin 恒为 write（全模块），不在矩阵中列出。
+
+3. 经营总览
+导航路径： 经营总览 → 业务看板
+接口： GET /api/admin/overview
+
+3.1 业务看板指标卡
+指标	说明
+累计用户数	系统注册用户总数
+近 7 日新增用户	7 天内新注册用户数
+完成任务数	全部任务总数
+累计支付订单	总订单数，细分「已支付」/「待支付」
+推荐转化数	推荐码成功转化的用户数
+累计收入	已支付订单总金额（分→元）
+累计退款	退款总金额 + 笔数
+净收入	收入 − 退款
+4. 用户与客户管理
+4.1 用户列表
+导航路径： 用户与客户 → 用户列表
+接口： GET /api/admin/users?search=，GET /api/admin/users/:uid
+
+功能	描述
+搜索	按 UID / 邮箱模糊搜索
+列表展示	UID、邮箱、推荐人、任务数、累计支付金额、注册时间
+用户详情弹窗	点击「详情」展开：支付记录列表、任务列表、推荐转化记录
+4.2 权益账本
+导航路径： 用户与客户 → 权益账本
+接口： GET /api/admin/finance/entitlements，POST /api/admin/finance/entitlements/adjust
+
+功能	描述
+用户可用权益总览	展示每用户：可用余额、累计发放、累计消耗
+追加式账本	可用余额 = Σ发放 − Σ消耗 ± 调整（不直接改字段，全量流水派生）
+人工调整	输入用户ID + 数量（正=发放，负=扣减）+ 备注，写入账本流水
+最近流水	流水类型（发放/消耗/退回/过期/冻结/人工调整）、操作人
+4.3 余额管理（钱包）
+导航路径： 用户与客户 → 余额管理
+接口： GET /api/admin/wallet/transactions，POST /api/admin/users/:userId/wallet/gift，POST /api/admin/wallet/transactions/:txId/reverse
+
+功能	描述
+钱包流水列表	全量用户钱包出入账记录，含类型、金额、关联订单、操作人
+赠送余额	向指定用户钱包赠送金额（分），需填写备注；写入 gift_sent 类型流水
+流水冲销	super_admin 专属；将指定流水反向，写 reversal 流水
+4.4 客服工单（反馈汇总）
+导航路径： 用户与客户 → 客服工单
+接口： GET /api/admin/feedback-summary
+
+功能	描述
+用户反馈列表	展示用户提交的分析反馈（满意度评分、评论内容、报告ID、时间）
+5. 任务管理
+导航路径： 任务与结果 → 任务列表
+接口： GET /api/admin/tasks?search=
+
+功能	描述
+搜索	按任务ID / UID 搜索
+列表展示	任务ID（font-mono）、用户、是否已解锁（付费状态）、支付次数、创建时间
+6. 商业化
+6.1 商品与价格（版本化 + 审批 + 回滚）
+导航路径： 商业化 → 商品与价格
+接口： GET/POST /api/admin/products，POST /api/admin/skus，POST/GET /api/admin/prices，POST /api/admin/prices/:id/publish，POST /api/admin/prices/:id/rollback
+
+数据模型： 商品 → 规格(SKU) → 价格版本（三层树状结构）
+
+功能	描述
+新建商品	编码（code）、名称、描述
+新建 SKU	所属商品、编码、名称、目标岗位（targetRole，用于价格快照匹配）
+新建价格版本（草稿）	所属 SKU、价格（元）、生效时间（可选，支持定时生效）
+提交发布审批	草稿 → pending，进入审批中心（Maker-Checker 双人复核）
+价格回滚	将已归档的历史价格版本回滚为当前发布版本
+价格快照	下单时记录当时生效的价格版本 ID，历史可溯源
+6.2 订单与支付
+导航路径： 商业化 → 订单与支付
+接口： GET /api/admin/payments?status=，POST /api/admin/payments/:businessOrderNo/refund
+
+功能	描述
+订单列表	按支付状态筛选（全部/待支付/已支付/失败/已取消/已过期/已退款）
+订单详情	订单号、用户、金额、状态、支付时间、创建时间
+发起退款申请	仅已支付订单可操作；输入退款金额（可部分退款）+ 原因；进入审批流
+6.3 退款管理
+导航路径： 商业化 → 退款
+接口： GET /api/admin/refunds，POST /api/admin/refunds/:id/approve，POST /api/admin/refunds/:id/reject
+
+功能	描述
+退款列表	展示全部退款申请，含状态（待审批/已通过/已拒绝）
+审批通过	finance 或 super_admin 角色审批；需非本人发起（Maker-Checker）
+审批拒绝	填写拒绝原因，记入审计日志
+退款回调	POST /api/admin/refunds/callback 接收支付网关异步通知
+6.4 推荐 · 优惠
+导航路径： 商业化 → 优惠·推荐
+接口： GET /api/admin/referrals，GET /api/admin/conversion-funnel
+
+功能	描述
+推荐转化列表	推荐人、被推荐人、推荐码、转化时间
+转化漏斗	访问→注册→首次购买各阶段人数与转化率
+7. 财务分析
+7.1 账本 · Token 成本 · 毛利
+导航路径： 财务分析 → 账本·Token成本·毛利
+接口： GET /api/admin/finance/costs，GET /api/admin/finance/summary，GET /api/admin/finance/token-stats，GET /api/admin/model-prices，POST /api/admin/model-prices
+
+现金口径汇总
+指标	说明
+现金收入	PAYMENT_RECEIVED 类型账本汇总
+退款流出	REFUND 类型汇总
+渠道手续费（估）	≈0.6% 估算口径
+净现金	现金收入 − 退款 − 手续费
+履约口径与毛利
+指标	说明
+已确认履约收入（净）	含冲销，REVENUE_RECOGNIZED + REFUND_REVERSAL
+已冲销	退款反向冲销金额
+待确认收入（递延）	已收现金但尚未完成履约
+AI Token 成本	精确到微分（1/1,000,000 分）；同时显示元口径
+毛利（履约口径）	已确认收入 − Token 成本；含毛利率百分比
+Token 统计
+按模型分组：token 输入量、输出量、成本（精确微分）
+模型定价管理：输入价/输出价（元/百万 token），创建生效记录
+7.2 收入分配
+导航路径： 财务分析 → 收入分配
+接口： GET /api/admin/finance/allocations
+
+功能	描述
+分配汇总卡	累计已分配、已确认履约收入（毛）、已冲销（退款）、待确认（递延）
+分配明细	订单号→任务→毛额→分配额→分配方式→支付状态；不删除退款冲销记录
+分配规则： 单次购买，支付净额在任务实际履约时 100% 确认；退款按额反向冲销。
+
+7.3 对账 · 结算报表
+导航路径： 财务分析 → 对账·结算报表
+接口： POST /api/admin/finance/reconcile，POST /api/admin/finance/reconcile/:bizDate/close，POST /api/admin/finance/reconcile/:bizDate/reopen，GET /api/admin/finance/reconciliations
+
+功能	描述
+按营业日跑批对账	输入日期（Asia/Shanghai 时区），计算当日现金流、履约收入、Token 成本、毛利
+对账报表看板	当日明细：支付笔数、退款笔数、履约任务数、收支各项
+关账（锁定）	锁定当日数据，防止被篡改；需 finance.write 权限
+重开	需填写原因（强制），操作记入审计日志；需 finance.write 权限
+历史对账列表	展示各营业日对账单状态（open/closed）
+7.4 注册赠送配置
+导航路径： 财务分析 → 注册赠送配置
+接口： GET/PUT /api/admin/gift-campaigns/register
+
+功能	描述
+开关注册赠送	全局开启/关闭新用户注册赠送余额功能
+配置赠送金额	设置每位新用户注册时自动赠送的钱包金额（分）
+7.5 营销费用台账
+导航路径： 财务分析 → 营销费用台账
+接口： GET /api/admin/marketing-expenses
+
+功能	描述
+费用列表	记录各营销渠道/活动的费用支出明细，用于与收入对齐分析 ROI
+8. 网站运营 / CMS
+导航路径： 网站运营 → 品牌·页面/CMS·法律
+接口： GET/POST /api/admin/config，POST /api/admin/config/:id/publish，POST /api/admin/config/:id/rollback，POST /api/admin/upload/logo
+
+版本化机制（全部配置项通用）：
+草稿 → 提交发布（进入审批中心）→ 已发布；支持一键回滚到任意历史版本；所有版本均显示编辑人 + 时间。
+
+8.1 品牌 / 外观（configKey: brand）
+字段	说明
+系统名称（中文/英文）	应用在页面 title、导航栏
+Logo 上传	支持 JPG/PNG/WebP/SVG，≤5MB；上传后自动裁剪生成 64×64 Favicon
+Logo URL / Favicon URL	上传后自动填入；也可手动填写外部链接
+品牌主色	十六进制颜色值，含颜色选择器，发布后前端即时应用
+8.2 版本号 · 更新日志（configKey: app_version）
+字段	说明
+版本号	显示在导航栏徽章（如 v1.2.0）
+更新日志（中文）	Markdown 格式，显示在前端「版本公告」弹窗
+更新日志（英文）	双语支持
+8.3 全站维护公告 Banner（configKey: maintenance_banner）
+字段	说明
+开关	开启后前端顶部显示黄色横幅；关闭后立即消失
+公告文字（中文/英文）	双语维护通知内容
+8.4 页脚配置（configKey: footer）
+字段	说明
+版权声明	底部版权文字
+ICP 备案号	留空则不显示
+客服邮箱	展示在页脚联系区
+社交媒体链接	JSON 数组，格式 [{"name":"微信公众号","url":"..."}]
+服务条款 / 隐私政策链接文字	页脚法律链接文字
+8.5 首页文案（configKey: homepage_copy）
+字段	说明
+Hero 标题（中文/英文）	首页主标题双语
+Hero 副标题（中文/英文）	首页副标题双语
+CTA 按钮文案（中文/英文）	首页行动号召按钮文字
+9. AI 与数据源管理
+导航路径： AI与数据源 → 供应商·模型·提示词
+接口： GET/POST /api/admin/ai/providers，GET/POST/PATCH /api/admin/ai/models，GET/POST /api/admin/ai/prompts，POST /api/admin/ai/prompts/:id/publish，POST /api/admin/ai/prompts/:id/rollback
+
+9.1 AI 供应商管理
+功能	描述
+供应商列表	展示已配置的 AI 供应商（如 Google Gemini）
+新增供应商	填写供应商名称、API 端点等配置
+9.2 模型配置
+功能	描述
+模型列表	展示所有模型，含所属供应商、是否启用、最大 token 等参数
+新增模型	绑定供应商、填写模型标识（model ID）、最大 token 等
+启用/禁用模型	PATCH /api/admin/ai/models/:id 更新模型状态
+9.3 提示词管理（版本化）
+功能	描述
+提示词列表	按 key 分组，展示各版本（draft/pending/published/archived）
+新建/编辑提示词	填写 key、内容；保存为草稿
+提交发布	草稿 → pending，进入审批中心
+回滚	将已归档历史版本回滚为当前版本
+10. 增长与风控
+导航路径： 增长与风控 → 风险规则
+接口： GET /api/admin/referrals，GET /api/admin/conversion-funnel
+
+功能	描述
+推荐转化列表	见 §6.4
+转化漏斗分析	见 §6.4
+风险规则页面	框架已搭建，具体规则配置待扩展
+11. 系统与安全
+11.1 管理员 · RBAC
+导航路径： 系统与安全 → 管理员·RBAC
+接口： GET/POST /api/admin/accounts，PATCH /api/admin/accounts/:id/role
+
+功能	描述
+管理员列表	展示所有后台账号，含角色、MFA 状态、创建时间
+新建管理员账号	用户名、密码、角色（8选1）
+修改角色	更改指定管理员的角色，操作记入审计日志
+11.2 审计日志
+导航路径： 系统与安全 → 审计日志
+接口： GET /api/admin/audit-logs
+
+功能	描述
+操作记录	时间、操作人、操作动作（ACTION_TYPE）、目标对象（type:id）、详情摘要
+覆盖范围	退款审批、配置发布、角色修改、余额调整、关账/重开、MFA 操作等高风险动作
+11.3 我的安全设置（MFA 自助管理）
+导航路径： 系统与安全 → 我的安全设置
+接口： POST /api/admin/mfa/setup，POST /api/admin/mfa/verify，POST /api/admin/mfa/disable
+
+功能	描述
+绑定 TOTP	生成二维码 + 密钥，用户用 Authenticator App 扫码；验证一次 6 位 OTP 后完成绑定
+禁用 MFA	提交当前有效 OTP 确认后解绑
+备用码	初次绑定时生成 8 位备用码（可在无 App 时使用），每次登录消耗一次
+12. 审批中心（Maker-Checker）
+导航路径： 经营总览 → 审批·待办与异常
+接口： GET /api/admin/approvals，POST /api/admin/approvals/:id/approve，POST /api/admin/approvals/:id/reject
+
+双人复核机制： 发起人（Maker）与审批人（Checker）不得为同一人。
+
+审批类型	触发场景	审批角色要求
+REFUND_REQUEST	客服/运营发起退款申请	finance 或 super_admin
+CONFIG_PUBLISH	网站配置提交发布	super_admin 或有 site.write 权限
+PRICE_PUBLISH	商品价格版本提交发布	super_admin 或 finance
+PROMPT_PUBLISH	提示词版本提交发布	ai_ops 或 super_admin
+功能	描述
+待审批列表	展示 PENDING 状态的审批单，含类型、对象、金额/内容摘要、发起人
+通过审批	执行对应动作（退款/发布配置/发布价格等），状态变为 APPROVED
+拒绝审批	必填拒绝原因，状态变为 REJECTED，操作记入审计日志
+自我保护	发起人不可审批自己发起的单据（前后端双重校验）
+13. 规划中（未实现占位）
+以下功能已在导航中展示「规划中」角标，尚未实现：
+
+功能模块	所属分组
+实时监控	经营总览
+隐私请求（GDPR/数据删除）	用户与客户
+结果版本	任务与结果
+质量抽检	任务与结果
+失败队列	任务与结果
+文件管理	任务与结果
+SEO 管理	网站运营
+AI 路由·评测	AI与数据源
+JD 来源管理	AI与数据源
+漏斗·渠道分析	增长与风控
+活动管理	增长与风控
+黑名单	增长与风控
+Webhook·队列·健康·集成	系统与安全
+附录：API 端点速查
+端点	方法	功能
+/api/admin/login	POST	登录（支持 MFA）
+/api/admin/me	GET	当前管理员信息
+/api/admin/mfa/setup	POST	绑定 TOTP
+/api/admin/mfa/verify	POST	验证 MFA
+/api/admin/mfa/disable	POST	禁用 MFA
+/api/admin/overview	GET	业务看板数据
+/api/admin/users	GET	用户列表（搜索）
+/api/admin/users/:uid	GET	用户详情
+/api/admin/users/:userId/wallet	GET	用户钱包
+/api/admin/users/:userId/wallet/gift	POST	赠送余额
+/api/admin/wallet/transactions	GET	钱包流水
+/api/admin/wallet/transactions/:txId/reverse	POST	流水冲销
+/api/admin/gift-campaigns/register	GET/PUT	注册赠送配置
+/api/admin/marketing-expenses	GET	营销费用台账
+/api/admin/tasks	GET	任务列表
+/api/admin/payments	GET	订单列表
+/api/admin/payments/:orderNo/refund	POST	发起退款
+/api/admin/refunds	GET	退款列表
+/api/admin/refunds/:id/approve	POST	退款审批通过
+/api/admin/refunds/:id/reject	POST	退款审批拒绝
+/api/admin/approvals	GET	审批中心列表
+/api/admin/approvals/:id/approve	POST	审批通过
+/api/admin/approvals/:id/reject	POST	审批拒绝
+/api/admin/referrals	GET	推荐转化
+/api/admin/feedback-summary	GET	用户反馈汇总
+/api/admin/conversion-funnel	GET	转化漏斗
+/api/admin/audit-logs	GET	审计日志
+/api/admin/finance/costs	GET	Token 成本明细
+/api/admin/finance/summary	GET	财务汇总（现金+履约+毛利）
+/api/admin/finance/token-stats	GET	Token 统计
+/api/admin/finance/entitlements	GET	权益账本
+/api/admin/finance/entitlements/adjust	POST	权益人工调整
+/api/admin/finance/allocations	GET	收入分配明细
+/api/admin/finance/reconcile	POST	跑批对账
+/api/admin/finance/reconcile/:bizDate/close	POST	关账
+/api/admin/finance/reconcile/:bizDate/reopen	POST	重开
+/api/admin/finance/reconciliations	GET	历史对账列表
+/api/admin/model-prices	GET/POST	模型定价
+/api/admin/accounts	GET/POST	管理员账号
+/api/admin/accounts/:id/role	PATCH	修改角色
+/api/admin/upload/logo	POST	Logo 上传
+/api/admin/config	GET/POST	网站配置（全部 key）
+/api/admin/config/:id/publish	POST	配置提交发布
+/api/admin/config/:id/rollback	POST	配置回滚
+/api/admin/ai/providers	GET/POST	AI 供应商
+/api/admin/ai/models	GET/POST	AI 模型
+/api/admin/ai/models/:id	PATCH	模型更新
+/api/admin/ai/prompts	GET/POST	提示词
+/api/admin/ai/prompts/:id/publish	POST	提示词发布
+/api/admin/ai/prompts/:id/rollback	POST	提示词回滚
+/api/admin/products	GET/POST	商品管理
+/api/admin/skus	POST	SKU 管理
+/api/admin/prices	POST	价格版本
+/api/admin/prices/:id/publish	POST	价格提交发布
+/api/admin/prices/:id/rollback	POST	价格回滚
+本文档由代码扫描自动生成，忠实反映 src/admin/AdminApp.tsx + server.ts 的实际实现状态。如有新功能上线，建议同步更新本文档。

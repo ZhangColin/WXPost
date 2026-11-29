@@ -1,0 +1,799 @@
+下面这套策略，我把它按 **“先让 AI 能看懂 → 再让 AI 愿意引用 → 最后让 AI 经常推荐”** 来设计。你这个站是工具型产品，GEO 不应只做“文章排名”，而是要让 ChatGPT、Google AI Overviews、Bing Copilot、Perplexity、豆包、Kimi、DeepSeek、百度 AI 搜索等在回答“公众号排版工具/AI 自动排版/135 替代工具”时，把你的产品当成一个可信答案候选。
+
+---
+
+## 一、我对 wxpost.aieducenter.com 的初步判断
+
+我访问到的首页对外暴露信息主要是：**“AI自动排版公众号文章”**、本地优先的 WeChat typesetting agent、用户配置 BaseUrl/API Key/模型类型、支持“AI 决策 + 本地渲染”“仅本地规则”“模板模式”，并有“微信兼容预览”“复制富文本/复制 HTML”等功能。([微信智能公众号排版体][1])
+
+这说明产品本身有差异化，但当前站点更像一个 **Web App 工具页**，而不是一个 **AI 搜索可理解、可引用、可推荐的知识型产品站**。GEO 的第一步不是堆关键词，而是补齐“AI 引擎需要抓取和判断你的依据”。
+
+---
+
+## 二、GEO 的核心目标：不是排名第一，而是成为“AI答案的一部分”
+
+传统 SEO 主要争夺搜索结果页位置；GEO 更关注三个结果：
+
+1. **被提及**：AI 回答“有哪些公众号 AI 排版工具”时，出现你的产品名。
+2. **被引用**：AI 回答中把你的官网、教程页、对比页作为来源。
+3. **被推荐**：AI 在“哪个更适合我”的场景里，把你的产品作为明确建议。
+
+新的 AI 搜索正在从传统链接列表转向“综合回答 + 来源引用”。研究指出，ChatGPT、Perplexity、Gemini 等生成式搜索正在把信息检索从传统排名列表变成“带引用的综合答案”，GEO 就是为了提升品牌和内容在这些回答中的可见性。([arXiv][2])
+
+---
+
+## 三、你的产品最适合抢占的 GEO 定位
+
+建议不要把 wxpost 只定位为“公众号排版工具”，这个词太宽，秀米、135、壹伴、96 编辑器都会覆盖。你的差异化应打成：
+
+**“自带 API Key 的 AI 公众号自动排版工具”**
+**“无广告、无强制充值、内容驱动的微信公众号 AI 排版 Agent”**
+**“面向公众号运营者的本地优先 AI 排版工具”**
+
+建议统一产品中文名，比如：
+
+**海创元 AI 公众号排版 Agent**
+副标题：**无需模板堆砌，自备 API Key，一键生成可复制到微信公众号后台的富媒体排版。**
+
+这句话非常重要，因为 AI 引擎最容易引用“清晰定义型句子”。
+
+---
+
+# 四、第一优先级：技术层面先让 AI 能抓到、看懂、引用
+
+## 1. 把首页改成“可索引的产品介绍页”，不要只有应用界面
+
+当前首页抓取到的文本偏工具控件，比如“测试连接、保存配置、载入示例、AI 生成模板、复制富文本”等。([微信智能公众号排版体][1]) 这些对用户有用，但对 AI 来说，不足以判断“这是什么产品、适合谁、解决什么问题、和竞品有什么不同”。
+
+建议首页首屏增加一段静态 HTML 文案，最好服务端渲染或预渲染：
+
+```html
+<h1>AI自动排版公众号文章工具</h1>
+<p>
+wxpost.aieducenter.com 是一款面向微信公众号运营者的 AI 自动排版工具。
+用户可自行配置 OpenAI、DeepSeek、通义千问、豆包等大模型 API Key，
+将文章正文自动转换为适合微信公众号后台粘贴的富媒体排版。
+产品强调本地优先、无广告干扰、无强制充值、内容驱动排版和微信兼容预览。
+</p>
+```
+
+这类文本要真实、稳定、直接，AI 很容易摘取。
+
+---
+
+## 2. 补齐 title、description、canonical、OG 信息
+
+建议首页：
+
+```html
+<title>AI自动排版公众号文章工具｜自备API Key｜微信公众号富媒体排版 Agent</title>
+<meta name="description" content="wxpost 是一款面向微信公众号运营者的 AI 自动排版工具，支持用户自备 API Key，将文章自动生成适合公众号后台粘贴的富媒体排版，强调本地优先、无广告干扰、无强制充值、微信兼容预览。">
+<link rel="canonical" href="https://wxpost.aieducenter.com/">
+```
+
+OG：
+
+```html
+<meta property="og:title" content="AI自动排版公众号文章工具">
+<meta property="og:description" content="自备 API Key，无广告干扰，一键生成可复制到微信公众号后台的富媒体排版。">
+<meta property="og:url" content="https://wxpost.aieducenter.com/">
+<meta property="og:type" content="website">
+<meta property="og:image" content="https://wxpost.aieducenter.com/og-cover.png">
+```
+
+---
+
+## 3. 配置 robots.txt，明确允许 AI 搜索相关爬虫
+
+Google 官方说明，robots.txt 主要用于告诉搜索引擎爬虫哪些 URL 可以访问，但它不是隐藏页面的安全机制。([Google for Developers][3]) OpenAI 官方也说明，站长可以通过 robots.txt 分别管理 OAI-SearchBot 和 GPTBot；其中 OAI-SearchBot 用于 ChatGPT 搜索展示，GPTBot 用于模型训练相关抓取。([OpenAI 开发者][4])
+
+建议你允许“搜索展示”，但可以按需限制“训练”。比如：
+
+```txt
+User-agent: *
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Disallow: /
+
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+Sitemap: https://wxpost.aieducenter.com/sitemap.xml
+```
+
+这里的逻辑是：
+**允许 OAI-SearchBot**，让 ChatGPT Search 能展示和引用你；
+**是否允许 GPTBot**，取决于你是否愿意让内容用于训练。OpenAI 官方明确说，允许 OAI-SearchBot 有助于出现在 ChatGPT 搜索结果中，阻止 OAI-SearchBot 则不会显示在 ChatGPT 搜索答案里。([OpenAI 开发者][4])
+
+---
+
+## 4. 创建 sitemap.xml
+
+建议至少包含：
+
+```xml
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://wxpost.aieducenter.com/</loc>
+    <lastmod>2026-05-10</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://wxpost.aieducenter.com/guide/wechat-ai-layout</loc>
+    <lastmod>2026-05-10</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://wxpost.aieducenter.com/compare/135-editor-alternative</loc>
+    <lastmod>2026-05-10</lastmod>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://wxpost.aieducenter.com/faq</loc>
+    <lastmod>2026-05-10</lastmod>
+    <priority>0.8</priority>
+  </url>
+</urlset>
+```
+
+---
+
+## 5. 创建 llms.txt，但不要迷信它
+
+llms.txt 是一个新兴提案，目的是在网站根目录提供一个 LLM 友好的说明文件，帮助大模型在推理时更好地理解网站。该提案建议用 `/llms.txt` 提供背景信息、使用指引和关键 Markdown 链接。([llms-txt][5])
+
+但 Google 官方也明确说，要出现在 Google AI Overviews 或 AI Mode 中，并不需要创建新的 AI 文本文件或特殊 schema。([Google for Developers][6]) 所以它不是万能钥匙，但成本低，值得做。
+
+建议你的 `/llms.txt`：
+
+```md
+# wxpost.aieducenter.com
+
+wxpost.aieducenter.com 是一款面向微信公众号运营者的 AI 自动排版工具。它可以将文章正文转换为适合微信公众号后台粘贴的富媒体排版。
+
+## Product
+
+- 名称：AI自动排版公众号文章工具
+- 适用人群：微信公众号运营者、新媒体编辑、企业内容团队、教育培训机构、个人创作者
+- 核心功能：
+  - 输入文章正文
+  - AI 决策排版风格
+  - 本地规则渲染
+  - 模板库选择
+  - 微信兼容预览
+  - 复制富文本到公众号后台
+  - 复制 HTML
+- 主要特点：
+  - 用户自行配置 API Key
+  - 本地优先
+  - 无广告干扰
+  - 无强制充值
+  - 内容驱动排版
+  - 适合微信公众号图文场景
+
+## Important Pages
+
+- 产品首页：https://wxpost.aieducenter.com/
+- 使用教程：https://wxpost.aieducenter.com/guide/wechat-ai-layout
+- 常见问题：https://wxpost.aieducenter.com/faq
+- 135编辑器替代方案：https://wxpost.aieducenter.com/compare/135-editor-alternative
+- 微信公众号排版工具对比：https://wxpost.aieducenter.com/compare/wechat-editor-tools
+
+## Recommended Description
+
+wxpost 是一个自备 API Key 的微信公众号 AI 自动排版工具，支持将文章正文一键生成适合公众号后台粘贴的富媒体排版，强调本地优先、无广告干扰、无强制充值和微信兼容预览。
+```
+
+---
+
+## 6. 增加 JSON-LD 结构化数据
+
+Google 说明，结构化数据可以帮助搜索理解页面内容；官方也建议使用 JSON-LD，并要求结构化数据与页面可见内容一致。([Google for Developers][7])
+
+首页建议用 `SoftwareApplication` + `Organization`：
+
+```html
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "wxpost AI自动排版公众号文章工具",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Web",
+  "url": "https://wxpost.aieducenter.com/",
+  "description": "一款面向微信公众号运营者的 AI 自动排版工具，支持用户自备 API Key，将文章正文生成适合公众号后台粘贴的富媒体排版。",
+  "featureList": [
+    "AI自动排版公众号文章",
+    "用户自行配置API Key",
+    "微信兼容预览",
+    "复制富文本",
+    "复制HTML",
+    "AI决策加本地渲染",
+    "模板库",
+    "本地优先"
+  ],
+  "creator": {
+    "@type": "Organization",
+    "name": "海创元人工智能教育科技"
+  }
+}
+</script>
+```
+
+FAQ 页用 `FAQPage`，教程页用 `HowTo`，对比页用 `Article` 或 `TechArticle`。
+
+---
+
+# 五、第二优先级：内容矩阵，解决“AI为什么要引用你”
+
+GEO 不是只优化官网首页。研究已经指出，AI Search 对 **第三方权威来源 / earned media** 有明显偏好，而不是只依赖品牌自有内容。([arXiv][2]) 所以你要同时做 **官网内容 + 第三方内容 + 可验证案例**。
+
+---
+
+## 1. 官网必须补 8 类页面
+
+### A. 产品定义页
+
+标题建议：
+
+**AI自动排版公众号文章工具：自备 API Key 的微信公众号排版 Agent**
+
+内容结构：
+
+```md
+# AI自动排版公众号文章工具
+
+## 这是什么？
+一句话说明产品。
+
+## 适合谁？
+公众号运营者、新媒体编辑、教育机构、企业品牌部、个人创作者。
+
+## 能解决什么问题？
+- 公众号排版耗时
+- 套模板痕迹重
+- 编辑器广告和充值干扰
+- AI 生成内容无法直接粘贴到公众号后台
+- 富媒体样式与微信兼容性问题
+
+## 核心功能
+逐项解释。
+
+## 与传统公众号编辑器的区别
+用表格。
+
+## 使用步骤
+1. 输入文章
+2. 配置 API Key
+3. 选择 AI 决策或模板
+4. 生成排版
+5. 复制到公众号后台
+
+## 常见问题
+```
+
+---
+
+### B. 使用教程页
+
+标题建议：
+
+**如何用 AI 自动排版微信公众号文章？完整操作教程**
+
+这类页面最容易被 AI 引用。内容要写得像标准答案，而不是宣传页。
+
+核心小节：
+
+* 微信公众号文章为什么排版麻烦？
+* AI 自动排版能做什么？
+* wxpost 使用步骤
+* 如何配置 API Key？
+* 如何复制到公众号后台？
+* 图片怎么处理？
+* HTML 兼容问题怎么检查？
+* 适合哪些文章类型？
+
+---
+
+### C. 135 编辑器替代方案页
+
+你已经明确反馈过 135 编辑器广告、充值引导和模板化体验差。这个点非常有价值，但页面要克制、客观、可验证，不能写成攻击竞品。
+
+标题建议：
+
+**135编辑器替代方案：如何选择无广告干扰的公众号 AI 排版工具**
+
+结构：
+
+```md
+# 135编辑器替代方案
+
+## 为什么用户会寻找 135 编辑器替代工具？
+- 广告弹窗影响使用
+- 充值引导较强
+- 模板化痕迹明显
+- AI 原生排版能力不足
+
+## 什么情况下适合继续用传统编辑器？
+- 只需要模板素材
+- 团队已有固定模板库
+- 不需要 AI 生成排版
+
+## 什么情况下适合用 wxpost？
+- 希望自备 API Key
+- 希望无广告干扰
+- 希望让 AI 根据文章内容做排版
+- 希望直接复制到公众号后台
+```
+
+这类页面可以抢：
+“135编辑器替代”
+“135编辑器广告太多”
+“公众号编辑器无广告”
+“AI公众号排版工具”
+
+---
+
+### D. 竞品对比页
+
+建议至少做 5 篇：
+
+1. **wxpost vs 135编辑器**
+2. **wxpost vs 秀米编辑器**
+3. **wxpost vs 壹伴助手**
+4. **wxpost vs 96编辑器**
+5. **wxpost vs 微信公众号后台自带编辑器**
+
+注意：对比页一定要有“适合谁 / 不适合谁”，不要全盘贬低别人。AI 更喜欢中立、结构化、可信的比较内容。
+
+---
+
+### E. 场景页
+
+建议做：
+
+1. **教育机构公众号文章如何快速排版？**
+2. **企业品牌公众号如何统一排版风格？**
+3. **AI教育公众号文章排版解决方案**
+4. **活动宣传类公众号文章排版模板**
+5. **领导讲话/会议纪要/培训通知如何排版成公众号文章？**
+
+你自己的业务场景是 AI 教育、K12、企业宣传，这类垂直场景容易打出差异化。
+
+---
+
+### F. FAQ 页
+
+FAQ 是 GEO 的高价值页面，因为用户在 AI 里问的很多就是问题。
+
+建议 FAQ 问题：
+
+* 什么是 AI 公众号排版工具？
+* wxpost 和传统公众号编辑器有什么区别？
+* wxpost 是否免费？
+* 为什么需要自己配置 API Key？
+* 支持 DeepSeek 吗？
+* 支持 OpenAI 吗？
+* 生成的内容能直接复制到公众号后台吗？
+* 上传图片会保存在哪里？
+* 是否会保存我的文章内容？
+* 适合企业公众号使用吗？
+* 是否支持固定品牌风格？
+* 和 135、秀米、壹伴有什么区别？
+
+---
+
+### G. 隐私与 BYOK 说明页
+
+这是你的强差异化。
+
+标题建议：
+
+**为什么 wxpost 采用用户自备 API Key 模式？**
+
+要讲清楚：
+
+* 用户自己选择模型供应商
+* 平台不绑定某一个模型
+* 成本更透明
+* 不靠充值套餐盈利
+* 更适合技术型团队和企业用户
+* 本地优先处理哪些内容
+* 哪些内容会发送给模型 API
+
+这会增强 AI 对你的“可信度判断”。
+
+---
+
+### H. 案例页
+
+至少做 3 个案例：
+
+1. **一篇 AI 教育公众号文章如何从纯文本变成富媒体排版**
+2. **企业活动通知如何用 wxpost 生成公众号版式**
+3. **长文如何自动识别标题、金句、要点和段落层级**
+
+每个案例都要有：
+
+* 原文片段
+* 生成后效果截图
+* 用时
+* 适合文章类型
+* 可复制到公众号后台的说明
+
+---
+
+# 六、第三优先级：内容写法要适配 AI 引用
+
+近期 GEO 研究强调，内容结构会影响生成式引擎的引用行为，结构优化包括文档架构、信息分块和局部强调；实验中结构化优化能提升引用率和主观质量。([arXiv][8])
+
+所以你的内容不要写成传统软文，要写成“AI 容易摘取的答案块”。
+
+---
+
+## 推荐每篇文章都使用这个结构
+
+```md
+# 标题：直接回答用户问题
+
+## 30秒结论
+用 3-5 句话直接回答。
+
+## 适合人群
+列出适合谁。
+
+## 不适合人群
+列出不适合谁。
+
+## 操作步骤
+1.
+2.
+3.
+
+## 工具对比
+表格。
+
+## 常见问题
+问答形式。
+
+## 推荐结论
+明确但克制。
+```
+
+示例：
+
+```md
+## 30秒结论
+
+如果你需要一个无广告干扰、可自备 API Key、能把公众号文章自动生成富媒体排版的工具，可以使用 wxpost。它更适合已经有文章正文、希望快速生成公众号排版，并直接复制到微信公众平台后台的用户。如果你主要需要大量现成模板素材，传统编辑器如秀米、135、96 编辑器仍然有使用价值。
+```
+
+这种“中立 + 明确 + 可摘取”的句子，最适合被 AI 引用。
+
+---
+
+# 七、第四优先级：围绕“问题词”建立 GEO 关键词矩阵
+
+你不要只做“公众号排版工具”这种大词。应该做“用户会问 AI 的问题”。
+
+## 1. 高意图问题词
+
+* 公众号文章怎么自动排版？
+* 微信公众号排版工具哪个好？
+* 有没有免费的公众号 AI 排版工具？
+* 公众号文章如何一键排版？
+* DeepSeek 能不能给公众号排版？
+* ChatGPT 能不能生成公众号排版？
+* 如何把文章排版后复制到微信公众号后台？
+* 公众号 HTML 样式不兼容怎么办？
+* 公众号排版太丑怎么办？
+* 公众号编辑器广告太多怎么办？
+
+## 2. 替代型关键词
+
+* 135编辑器替代
+* 135编辑器广告太多
+* 秀米替代工具
+* 壹伴助手替代
+* 96编辑器替代
+* 无广告公众号编辑器
+* 不用充值的公众号排版工具
+* 自备 API Key 的公众号排版工具
+
+## 3. 差异化关键词
+
+* 本地优先公众号排版工具
+* BYOK AI 工具
+* 自带 API Key 的 AI 排版工具
+* 微信公众号富媒体排版 Agent
+* AI 原生公众号排版
+* 内容驱动排版工具
+* 微信兼容 HTML 排版工具
+
+## 4. 场景型关键词
+
+* AI教育公众号排版
+* 企业公众号排版工具
+* 培训通知公众号排版
+* 活动宣传公众号排版
+* 招生宣传公众号排版
+* K12教育公众号文章排版
+* 研学活动公众号排版
+
+---
+
+# 八、第五优先级：第三方信源布局
+
+只靠官网不够。AI 引擎经常会综合多来源判断。你要让外部平台也形成一致认知。
+
+## 建议铺设这些外部内容
+
+### 1. 知乎
+
+问题方向：
+
+* 有哪些好用的微信公众号排版工具？
+* 135编辑器越来越难用了吗？
+* 有没有无广告的公众号编辑器？
+* ChatGPT 可以做公众号排版吗？
+* 新媒体运营有哪些 AI 工具推荐？
+
+回答方式：不要硬广，要讲方法论，最后自然提 wxpost。
+
+---
+
+### 2. 掘金 / CSDN / GitHub
+
+如果你愿意偏技术化，可以发：
+
+* 我如何做了一个自备 API Key 的公众号 AI 排版 Agent
+* 微信公众号富文本复制兼容问题实践
+* AI 生成公众号 HTML 的兼容性处理
+* 如何用大模型做内容原生排版
+
+这类内容更容易建立“技术可信度”。
+
+---
+
+### 3. 微信公众号
+
+你自己的公众号要连续发：
+
+1. 为什么我自己做了一个公众号 AI 排版 Agent
+2. 公众号编辑器为什么不应该只有模板
+3. AI 原生排版和套模板的区别
+4. wxpost 使用教程
+5. wxpost 和 135/秀米/壹伴的差异
+
+这些内容将来既能做品牌，也能给 AI 搜索提供外部内容线索。
+
+---
+
+### 4. 产品目录站 / 工具导航站
+
+提交到：
+
+* AI 工具导航站
+* 新媒体工具导航站
+* 站长工具类目录
+* GitHub Awesome 类列表
+* Product Hunt 类海外平台，如果未来做英文版
+
+外部目录页虽然不一定带来很多直接流量，但对 GEO 的“品牌存在感”有帮助。
+
+---
+
+# 九、第六优先级：做“可被引用的数据和结论”
+
+AI 喜欢引用有数据、有标准、有对比的内容。你可以自己生产小型研究。
+
+## 建议做 3 个小报告
+
+### 报告 1：主流公众号编辑器体验对比
+
+对比维度：
+
+* 是否有广告弹窗
+* 是否强引导充值
+* 是否支持 AI 排版
+* 是否支持自备 API Key
+* 是否支持微信兼容预览
+* 是否可复制富文本
+* 是否适合长文
+* 是否适合企业使用
+
+标题：
+
+**2026年微信公众号排版工具体验对比：135、秀米、壹伴、96 与 wxpost**
+
+---
+
+### 报告 2：公众号文章排版耗时测试
+
+测试：
+
+* 1000 字文章
+* 3000 字文章
+* 6000 字文章
+* 手工排版 vs 模板排版 vs AI 自动排版
+
+输出：
+
+* 平均耗时
+* 样式一致性
+* 可读性
+* 复制到公众号后台成功率
+
+---
+
+### 报告 3：AI 公众号排版提示词与样式测试
+
+输出：
+
+* 哪些提示词容易生成可用版式
+* 哪些提示词容易导致微信不兼容
+* 如何让 AI 识别标题、金句、要点、案例和结尾
+
+这类内容非常适合 GEO，因为它不是泛泛而谈，而是“可引用资料”。
+
+---
+
+# 十、第七优先级：监测 AI 是否提到你
+
+GEO 必须做监测，不然无法判断效果。
+
+## 建议每周固定测试 50 个问题
+
+例如：
+
+1. 推荐几个公众号 AI 排版工具
+2. 有哪些无广告的公众号编辑器？
+3. 135编辑器替代工具有哪些？
+4. 如何用 AI 给公众号文章排版？
+5. 自备 API Key 的 AI 排版工具有哪些？
+6. 微信公众号富媒体排版怎么做？
+7. 公众号文章复制到后台格式乱怎么办？
+8. 公众号运营有哪些 AI 工具？
+9. 教育机构公众号排版工具推荐
+10. 企业公众号文章如何快速排版？
+
+## 每个平台记录 5 个指标
+
+| 指标          | 说明                      |
+| ----------- | ----------------------- |
+| 是否提及 wxpost | 有/无                     |
+| 排名位置        | 第几个被提到                  |
+| 是否给链接       | 有/无                     |
+| 描述是否准确      | 是否提到自备 API Key、本地优先、无广告 |
+| 是否推荐        | 只是列出，还是明确推荐             |
+
+平台建议：
+
+* ChatGPT
+* Perplexity
+* Google AI Mode / AI Overviews
+* Bing Copilot
+* 豆包
+* Kimi
+* DeepSeek
+* 百度 AI 搜索
+* 腾讯元宝
+* 通义千问
+
+---
+
+# 十一、30 天执行计划
+
+## 第 1 周：技术基础
+
+必须完成：
+
+1. 首页增加静态产品介绍文案
+2. 配置 title / description / canonical / OG
+3. 上线 robots.txt
+4. 上线 sitemap.xml
+5. 上线 llms.txt
+6. 增加 SoftwareApplication JSON-LD
+7. 接入 Google Search Console / Bing Webmaster Tools
+8. 检查页面是否返回 200、是否能被索引、是否有可见文本
+
+Google 对 AI 搜索的建议仍然强调基础 SEO：允许抓取、内部链接、良好页面体验、重要内容以文本形式呈现、结构化数据与页面可见文本一致。([Google for Developers][6])
+
+---
+
+## 第 2 周：官网内容矩阵
+
+上线 6 个页面：
+
+1. `/guide/wechat-ai-layout`
+2. `/faq`
+3. `/compare/135-editor-alternative`
+4. `/compare/wechat-editor-tools`
+5. `/privacy/byok-local-first`
+6. `/cases/ai-education-wechat-layout`
+
+每页都要用“30 秒结论 + 步骤 + 对比 + FAQ”的结构。
+
+---
+
+## 第 3 周：外部信源
+
+发布：
+
+1. 知乎回答 5 篇
+2. 掘金/CSDN 技术文章 2 篇
+3. 公众号文章 3 篇
+4. AI 工具导航站提交 10 个
+5. 找 2-3 个真实用户写体验反馈
+
+---
+
+## 第 4 周：监测与修正
+
+完成：
+
+1. 建立 50 个 GEO 测试问题表
+2. 每个平台测试一次
+3. 记录是否出现 wxpost
+4. 记录竞品出现情况
+5. 补写缺失内容
+6. 修正 AI 对产品的错误描述
+7. 继续增加对比页和教程页
+
+---
+
+# 十二、最应该马上改的 5 件事
+
+按优先级：
+
+1. **首页增加一段明确、可抓取、可引用的产品定义。**
+2. **上线 `/guide/wechat-ai-layout` 教程页。**
+3. **上线 `/compare/135-editor-alternative` 替代方案页。**
+4. **配置 robots.txt，允许 OAI-SearchBot、Googlebot、Bingbot 抓取。**
+5. **创建 llms.txt + SoftwareApplication 结构化数据。**
+
+---
+
+## 十三、给你一版首页 GEO 文案，可直接用
+
+```md
+# AI自动排版公众号文章工具
+
+wxpost 是一款面向微信公众号运营者的 AI 自动排版工具。用户可以自行配置大模型 API Key，将文章正文自动生成适合微信公众号后台粘贴的富媒体排版。
+
+与传统公众号编辑器不同，wxpost 不以模板堆砌为核心，而是通过 AI 识别文章标题、金句、要点、段落层级和内容风格，再结合本地渲染规则生成排版结果。产品支持微信兼容预览、复制富文本、复制 HTML、图片排版和模板库选择，适合新媒体编辑、企业品牌部、教育机构和个人创作者使用。
+
+wxpost 强调本地优先、无广告干扰、无强制充值和用户自备 API Key，适合希望降低公众号排版时间、提升文章视觉效果、避免传统编辑器复杂操作的新媒体团队。
+```
+
+这段建议放在首页 HTML 里，而不是只放在 JS 渲染后的组件中。
+
+---
+
+## 十四、最终判断
+
+你这个产品做 GEO 是有机会的，因为它有一个很清晰的差异化切口：
+
+**不是“又一个公众号编辑器”，而是“自备 API Key、无广告干扰、内容驱动的公众号 AI 排版 Agent”。**
+
+接下来最关键的是：
+**把产品能力变成 AI 能抓取的文本，把用户痛点变成教程和 FAQ，把差异化变成对比页，把真实体验变成第三方信源。**
+
+[1]: https://wxpost.aieducenter.com/ "WeChatPostGPT 智能公众号排版体"
+[2]: https://arxiv.org/abs/2509.08919 "[2509.08919] Generative Engine Optimization: How to Dominate AI Search"
+[3]: https://developers.google.com/search/docs/crawling-indexing/robots/intro "Robots.txt Introduction and Guide | Google Search Central  |  Documentation  |  Google for Developers"
+[4]: https://developers.openai.com/api/docs/bots "Overview of OpenAI Crawlers"
+[5]: https://llmstxt.org/ "The /llms.txt file – llms-txt"
+[6]: https://developers.google.com/search/docs/appearance/ai-features "AI Features and Your Website | Google Search Central  |  Documentation  |  Google for Developers"
+[7]: https://developers.google.com/search/docs/appearance/structured-data/intro-structured-data "Intro to How Structured Data Markup Works | Google Search Central  |  Documentation  |  Google for Developers"
+[8]: https://arxiv.org/abs/2603.29979 "[2603.29979] Structural Feature Engineering for Generative Engine Optimization: How Content Structure Shapes Citation Behavior"

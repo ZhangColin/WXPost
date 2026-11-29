@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI 配置与说明 - wxpost AI自动排版</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#757684",
+                        "on-secondary-container": "#596373",
+                        "surface-card": "#FFFFFF",
+                        "background": "#f8f9fb",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#005362",
+                        "tertiary": "#003a46",
+                        "on-primary-container": "#a8b8ff",
+                        "tertiary-fixed-dim": "#4cd7f6",
+                        "on-primary-fixed-variant": "#173bab",
+                        "border-subtle": "#E5E7EB",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary": "#555f6f",
+                        "surface-container": "#edeef0",
+                        "secondary-container": "#d6e0f3",
+                        "on-primary-fixed": "#001453",
+                        "surface-tint": "#3755c3",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#f8f9fb",
+                        "primary": "#00288e",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed": "#acedff",
+                        "surface-container-highest": "#e1e2e4",
+                        "on-background": "#191c1e",
+                        "surface-variant": "#e1e2e4",
+                        "on-tertiary-fixed-variant": "#004e5c",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#f0f1f3",
+                        "inverse-surface": "#2e3132",
+                        "outline-variant": "#c4c5d5",
+                        "on-secondary-fixed": "#121c2a",
+                        "surface-container-high": "#e7e8ea",
+                        "surface": "#f8f9fb",
+                        "text-primary": "#111827",
+                        "secondary-fixed-dim": "#bdc7d9",
+                        "primary-container": "#1e40af",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-fixed": "#001f26",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#d9dadc",
+                        "inverse-primary": "#b8c4ff",
+                        "primary-fixed": "#dde1ff",
+                        "on-tertiary-container": "#3cccea",
+                        "surface-container-low": "#f3f4f6",
+                        "on-surface": "#191c1e",
+                        "on-surface-variant": "#444653",
+                        "secondary-fixed": "#d9e3f6",
+                        "on-secondary-fixed-variant": "#3d4756",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "text-secondary": "#4B5563"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-lg": "32px",
+                        "margin-page": "40px",
+                        "stack-md": "16px",
+                        "gutter": "24px",
+                        "container-max-width": "1280px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-bold": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-bold": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: theme('colors.background'); color: theme('colors.text-primary'); }
+        .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased">
+<!-- Header Navigation Shell -->
+<header class="flex justify-between items-center w-full px-margin-page py-stack-md mx-auto max-w-container-max-width bg-surface dark:bg-inverse-surface border-b border-border-subtle dark:border-outline-variant full-width top-0 z-50">
+<div class="flex items-center gap-gutter">
+<div class="font-headline-lg text-headline-lg font-black text-primary dark:text-inverse-primary flex items-center gap-2">
+<span class="material-symbols-outlined text-primary" data-weight="fill" style="font-size: 32px;">auto_awesome</span>
+                wxpost
+            </div>
+<nav class="hidden md:flex gap-stack-lg">
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors text-body-md font-body-md" href="#">产品</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary transition-colors text-body-md font-body-md" href="#">教程</a>
+<a class="text-primary dark:text-primary-fixed font-bold border-b-2 border-primary pb-1 text-body-md font-body-md" href="#">常见问题</a>
+</nav>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="hidden md:flex items-center gap-2 px-4 py-2 rounded-lg border border-border-subtle text-body-md font-body-md text-on-surface-variant hover:bg-surface-container-low transition-colors">
+                载入示例
+            </button>
+<button class="flex items-center gap-2 px-4 py-2 rounded-lg bg-primary text-on-primary hover:bg-primary-container transition-colors text-body-md font-body-md shadow-sm">
+                打开公众号后台
+            </button>
+<div class="flex gap-2">
+<button class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined">settings</span>
+</button>
+<button class="p-2 rounded-full text-on-surface-variant hover:bg-surface-container-low transition-colors">
+<span class="material-symbols-outlined">smart_toy</span>
+</button>
+</div>
+</div>
+</header>
+<!-- Main Content Area -->
+<main class="flex-grow w-full max-w-container-max-width mx-auto px-margin-page py-stack-lg">
+<div class="mb-stack-lg">
+<h1 class="font-display-lg text-display-lg text-text-primary mb-stack-sm">AI 配置与价格说明</h1>
+<p class="font-body-lg text-body-lg text-text-secondary">配置您的私有模型接口，享受本地优先的安全排版体验。</p>
+</div>
+<!-- Upper Section: Configuration Wizard -->
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-gutter mb-stack-lg">
+<!-- Left: Settings Form -->
+<div class="lg:col-span-2 bg-surface-card rounded-xl border border-border-subtle shadow-sm p-stack-lg relative overflow-hidden">
+<div class="absolute top-0 right-0 p-4 bg-tertiary-fixed text-on-tertiary-fixed rounded-bl-xl font-label-bold text-label-bold flex items-center gap-1">
+<span class="material-symbols-outlined text-sm">lock</span> 安全优先
+                </div>
+<h2 class="font-headline-md text-headline-md text-text-primary mb-stack-md flex items-center gap-2">
+<span class="material-symbols-outlined text-primary">api</span> 模型接口配置
+                </h2>
+<div class="space-y-stack-md mb-stack-lg">
+<div>
+<label class="block font-label-bold text-label-bold text-text-secondary mb-2 uppercase">模型类型</label>
+<select class="w-full border border-border-subtle rounded-lg px-4 py-2 font-body-md text-body-md text-text-primary focus:border-tertiary-fixed-dim focus:ring-1 focus:ring-tertiary-fixed-dim outline-none bg-surface">
+<option>OpenAI (GPT-4 / GPT-3.5)</option>
+<option>DeepSeek</option>
+<option>通义千问</option>
+<option>豆包 (Volcengine)</option>
+<option>Kimi (Moonshot)</option>
+</select>
+</div>
+<div>
+<label class="block font-label-bold text-label-bold text-text-secondary mb-2 uppercase">Base URL <span class="text-on-surface-variant font-normal normal-case">(可选，用于代理或兼容接口)</span></label>
+<input class="w-full border border-border-subtle rounded-lg px-4 py-2 font-body-md text-body-md text-text-primary focus:border-tertiary-fixed-dim focus:ring-1 focus:ring-tertiary-fixed-dim outline-none bg-surface" placeholder="https://api.openai.com/v1" type="text"/>
+</div>
+<div>
+<label class="block font-label-bold text-label-bold text-text-secondary mb-2 uppercase">API Key</label>
+<div class="relative">
+<input class="w-full border border-border-subtle rounded-lg px-4 py-2 pr-10 font-body-md text-body-md text-text-primary focus:border-tertiary-fixed-dim focus:ring-1 focus:ring-tertiary-fixed-dim outline-none bg-surface" placeholder="sk-..." type="password"/>
+<button class="absolute right-3 top-1/2 -translate-y-1/2 text-outline hover:text-text-primary">
+<span class="material-symbols-outlined text-sm">visibility_off</span>
+</button>
+</div>
+</div>
+</div>
+<div class="flex items-center gap-stack-md border-t border-border-subtle pt-stack-md">
+<button class="px-6 py-2 rounded-lg bg-primary text-on-primary font-body-md text-body-md hover:bg-primary-container transition-colors shadow-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-sm">check_circle</span> 保存并测试
+                    </button>
+<button class="px-6 py-2 rounded-lg border border-border-subtle text-text-secondary font-body-md text-body-md hover:bg-surface-container-low transition-colors">
+                        清除配置
+                    </button>
+<div class="ml-auto flex items-center gap-2 text-text-secondary font-body-md text-body-md">
+<span class="material-symbols-outlined text-sm text-outline">help</span>
+<a class="underline hover:text-primary" href="#">获取各大模型 API Key</a>
+</div>
+</div>
+</div>
+<!-- Right: Privacy Context -->
+<div class="bg-surface-container-low rounded-xl border border-border-subtle p-stack-lg flex flex-col">
+<h3 class="font-headline-md text-headline-md text-text-primary mb-stack-sm flex items-center gap-2">
+<span class="material-symbols-outlined text-secondary">shield_locked</span> BYOK 本地优先
+                </h3>
+<p class="font-body-md text-body-md text-text-secondary mb-stack-lg">
+                    wxpost 采用 <strong>Bring Your Own Key (自带密钥)</strong> 模式。您的 API Key 仅保存在浏览器本地存储 (Local Storage) 中，绝不会上传至我们的服务器。
+                </p>
+<div class="space-y-stack-sm mt-auto">
+<div class="flex items-start gap-3 p-3 bg-surface-card rounded-lg border border-border-subtle">
+<span class="material-symbols-outlined text-primary text-xl mt-1">no_accounts</span>
+<div>
+<h4 class="font-label-bold text-label-bold text-text-primary mb-1">无强制注册</h4>
+<p class="font-body-md text-body-md text-text-secondary text-xs">无需创建账号即可使用核心排版功能。</p>
+</div>
+</div>
+<div class="flex items-start gap-3 p-3 bg-surface-card rounded-lg border border-border-subtle">
+<span class="material-symbols-outlined text-primary text-xl mt-1">cloud_off</span>
+<div>
+<h4 class="font-label-bold text-label-bold text-text-primary mb-1">数据不留存</h4>
+<p class="font-body-md text-body-md text-text-secondary text-xs">您的文章内容直接发送至您配置的大模型接口，我们不进行中转或存储。</p>
+</div>
+</div>
+</div>
+</div>
+</div>
+<!-- Lower Section: Comparison Table -->
+<div class="mb-stack-lg">
+<h2 class="font-headline-lg text-headline-lg text-text-primary mb-stack-md text-center">为什么选择 wxpost?</h2>
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-sm overflow-hidden">
+<table class="w-full text-left border-collapse">
+<thead>
+<tr class="bg-surface-container-low border-b border-border-subtle">
+<th class="p-stack-md font-label-bold text-label-bold text-text-secondary uppercase w-1/3">特性</th>
+<th class="p-stack-md font-label-bold text-label-bold text-primary uppercase w-1/3 border-l border-border-subtle bg-primary-fixed/20">wxpost AI自动排版</th>
+<th class="p-stack-md font-label-bold text-label-bold text-text-secondary uppercase w-1/3 border-l border-border-subtle">传统排版工具 (如135编辑器)</th>
+</tr>
+</thead>
+<tbody class="font-body-md text-body-md">
+<tr class="border-b border-border-subtle">
+<td class="p-stack-md text-text-primary font-semibold">排版方式</td>
+<td class="p-stack-md border-l border-border-subtle bg-primary-fixed/5 text-text-primary">
+<span class="flex items-center gap-2"><span class="material-symbols-outlined text-sm text-primary">smart_toy</span> 纯文本输入，AI 自动理解内容结构并生成版式。</span>
+</td>
+<td class="p-stack-md border-l border-border-subtle text-text-secondary">手动选中文字，逐一应用复杂的样式模板。</td>
+</tr>
+<tr class="border-b border-border-subtle">
+<td class="p-stack-md text-text-primary font-semibold">版式灵活性</td>
+<td class="p-stack-md border-l border-border-subtle bg-primary-fixed/5 text-text-primary">
+<span class="flex items-center gap-2"><span class="material-symbols-outlined text-sm text-primary">auto_fix_high</span> 整体版式引擎，不仅仅是变色。支持 AI 学习优秀文章版式。</span>
+</td>
+<td class="p-stack-md border-l border-border-subtle text-text-secondary">固定模板拼凑，容易出现“大杂烩”审美疲劳。</td>
+</tr>
+<tr class="border-b border-border-subtle">
+<td class="p-stack-md text-text-primary font-semibold">价格模式</td>
+<td class="p-stack-md border-l border-border-subtle bg-primary-fixed/5 text-text-primary">
+<span class="flex items-center gap-2"><span class="material-symbols-outlined text-sm text-primary">payments</span> <strong>BYOK 模式</strong>：仅需支付对应大模型的 API 基础费用 (极低)。无强制订阅。</span>
+</td>
+<td class="p-stack-md border-l border-border-subtle text-text-secondary">高昂的月度/年度 VIP 订阅费，去广告需额外付费。</td>
+</tr>
+<tr>
+<td class="p-stack-md text-text-primary font-semibold">使用体验</td>
+<td class="p-stack-md border-l border-border-subtle bg-primary-fixed/5 text-text-primary">
+<span class="flex items-center gap-2"><span class="material-symbols-outlined text-sm text-primary">clean_hands</span> 极简界面，专注内容创作。无广告打扰。</span>
+</td>
+<td class="p-stack-md border-l border-border-subtle text-text-secondary">界面臃肿，满屏广告和促狭的充值引导。</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<!-- FAQ Section -->
+<div class="max-w-3xl mx-auto mb-stack-lg">
+<h2 class="font-headline-md text-headline-md text-text-primary mb-stack-md text-center">常见问题</h2>
+<div class="space-y-2">
+<!-- FAQ Item 1 -->
+<div class="border border-border-subtle rounded-lg bg-surface-card overflow-hidden">
+<button class="w-full text-left px-stack-md py-4 font-headline-md text-body-lg font-semibold text-text-primary flex justify-between items-center hover:bg-surface-container-low transition-colors">
+                        什么是 API Key？如何获取？
+                        <span class="material-symbols-outlined text-outline">expand_more</span>
+</button>
+<div class="px-stack-md pb-4 font-body-md text-body-md text-text-secondary border-t border-border-subtle pt-3 hidden">
+                        API Key 是您调用大语言模型（如 OpenAI、DeepSeek）的“钥匙”。您需要前往对应大模型厂商的开发者平台注册账号，并生成属于您的 API Key。获取后，填入上方配置区域即可。具体教程请参考我们的「使用教程」。
+                    </div>
+</div>
+<!-- FAQ Item 2 -->
+<div class="border border-border-subtle rounded-lg bg-surface-card overflow-hidden">
+<button class="w-full text-left px-stack-md py-4 font-headline-md text-body-lg font-semibold text-text-primary flex justify-between items-center hover:bg-surface-container-low transition-colors">
+                        排版一篇文章大约需要多少费用？
+                        <span class="material-symbols-outlined text-outline">expand_more</span>
+</button>
+<div class="px-stack-md pb-4 font-body-md text-body-md text-text-secondary border-t border-border-subtle pt-3 hidden">
+                        费用完全取决于您选择的大模型及其定价策略。以目前常见的国产大模型（如 DeepSeek、通义千问）为例，排版一篇 2000 字的文章，消耗的 API 费用通常在几分钱（人民币）以内，远低于传统排版工具的月租费。
+                    </div>
+</div>
+<!-- FAQ Item 3 -->
+<div class="border border-border-subtle rounded-lg bg-surface-card overflow-hidden">
+<button class="w-full text-left px-stack-md py-4 font-headline-md text-body-lg font-semibold text-text-primary flex justify-between items-center hover:bg-surface-container-low transition-colors">
+                        如果没有 API Key，可以体验吗？
+                        <span class="material-symbols-outlined text-outline">expand_more</span>
+</button>
+<div class="px-stack-md pb-4 font-body-md text-body-md text-text-secondary border-t border-border-subtle pt-3 hidden">
+                        可以的！您可以点击页面右上角的「载入示例」，体验我们预设的排版效果，感受本地渲染引擎的速度和质量。但在实际输入新文章进行排版前，您仍需配置自己的 API Key。
+                    </div>
+</div>
+</div>
+</div>
+</main>
+<!-- Footer Component -->
+<footer class="flex flex-col items-center justify-center gap-stack-md w-full px-margin-page mt-stack-lg bg-surface dark:bg-inverse-surface border-t border-border-subtle full-width py-stack-lg">
+<div class="font-headline-md text-headline-md text-on-surface">
+            wxpost AI
+        </div>
+<nav class="flex gap-stack-md">
+<a class="font-body-md text-body-md text-on-secondary-container hover:text-primary transition-colors" href="#">关于我们</a>
+<a class="font-body-md text-body-md text-on-secondary-container hover:text-primary transition-colors" href="#">使用协议</a>
+<a class="font-body-md text-body-md text-primary underline hover:text-primary transition-colors" href="#">隐私政策</a>
+<a class="font-body-md text-body-md text-on-secondary-container hover:text-primary transition-colors" href="#">联系我们</a>
+</nav>
+<div class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant">
+            © 2024 wxpost AI. All rights reserved.
+        </div>
+</footer>
+<script>
+        // Simple JS for FAQ Accordion
+        document.querySelectorAll('button').forEach(btn => {
+            if(btn.querySelector('.material-symbols-outlined') && btn.querySelector('.material-symbols-outlined').textContent === 'expand_more') {
+                btn.addEventListener('click', () => {
+                    const content = btn.nextElementSibling;
+                    const icon = btn.querySelector('.material-symbols-outlined');
+                    if(content.classList.contains('hidden')) {
+                        content.classList.remove('hidden');
+                        icon.textContent = 'expand_less';
+                    } else {
+                        content.classList.add('hidden');
+                        icon.textContent = 'expand_more';
+                    }
+                });
+            }
+        });
+    </script>
+</body></html>

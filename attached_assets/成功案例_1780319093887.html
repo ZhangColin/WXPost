@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>wxpost - 成功案例</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;900&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "surface-tint": "#3755c3",
+                        "secondary-container": "#d6e0f3",
+                        "on-tertiary-container": "#3cccea",
+                        "on-tertiary-fixed": "#001f26",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "text-primary": "#111827",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "inverse-on-surface": "#f0f1f3",
+                        "inverse-surface": "#2e3132",
+                        "on-secondary": "#ffffff",
+                        "tertiary": "#003a46",
+                        "surface-card": "#FFFFFF",
+                        "surface-dim": "#d9dadc",
+                        "error-container": "#ffdad6",
+                        "on-primary-container": "#a8b8ff",
+                        "secondary-fixed-dim": "#bdc7d9",
+                        "on-secondary-fixed": "#121c2a",
+                        "surface-container-low": "#f3f4f6",
+                        "on-primary": "#ffffff",
+                        "on-surface-variant": "#444653",
+                        "on-primary-fixed-variant": "#173bab",
+                        "secondary-fixed": "#d9e3f6",
+                        "on-primary-fixed": "#001453",
+                        "outline": "#757684",
+                        "border-subtle": "#E5E7EB",
+                        "primary-fixed": "#dde1ff",
+                        "on-secondary-container": "#596373",
+                        "surface-container-high": "#e7e8ea",
+                        "secondary": "#555f6f",
+                        "on-surface": "#191c1e",
+                        "outline-variant": "#c4c5d5",
+                        "error": "#ba1a1a",
+                        "on-secondary-fixed-variant": "#3d4756",
+                        "on-background": "#191c1e",
+                        "background": "#f8f9fb",
+                        "surface-container": "#edeef0",
+                        "tertiary-fixed": "#acedff",
+                        "surface-variant": "#e1e2e4",
+                        "surface": "#f8f9fb",
+                        "tertiary-fixed-dim": "#4cd7f6",
+                        "on-error-container": "#93000a",
+                        "surface-bright": "#f8f9fb",
+                        "text-secondary": "#4B5563",
+                        "primary-container": "#1e40af",
+                        "on-error": "#ffffff",
+                        "surface-container-highest": "#e1e2e4",
+                        "on-tertiary-fixed-variant": "#004e5c",
+                        "tertiary-container": "#005362",
+                        "inverse-primary": "#b8c4ff",
+                        "primary": "#00288e"
+                    },
+                    borderRadius: {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    spacing: {
+                        "stack-sm": "8px",
+                        "margin-page": "40px",
+                        "gutter": "24px",
+                        "unit": "4px",
+                        "stack-md": "16px",
+                        "stack-lg": "32px",
+                        "container-max-width": "1280px"
+                    },
+                    fontFamily: {
+                        "headline-lg-mobile": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-bold": ["Inter"],
+                        "body-lg": ["Inter"],
+                        "body-md": ["Inter"]
+                    },
+                    fontSize: {
+                        "headline-lg-mobile": ["24px", { lineHeight: "32px", fontWeight: "600" }],
+                        "display-lg": ["36px", { lineHeight: "44px", letterSpacing: "-0.02em", fontWeight: "700" }],
+                        "headline-md": ["20px", { lineHeight: "28px", fontWeight: "600" }],
+                        "headline-lg": ["28px", { lineHeight: "36px", letterSpacing: "-0.01em", fontWeight: "600" }],
+                        "label-bold": ["12px", { lineHeight: "16px", letterSpacing: "0.05em", fontWeight: "600" }],
+                        "body-lg": ["16px", { lineHeight: "24px", fontWeight: "400" }],
+                        "body-md": ["14px", { lineHeight: "20px", fontWeight: "400" }]
+                    },
+                    boxShadow: {
+                        'soft-bloom': '0px 4px 20px rgba(0,0,0,0.05)',
+                        'focus-elevated': '0px 10px 30px rgba(0,0,0,0.1)'
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .icon-fill {
+            font-variation-settings: 'FILL' 1;
+        }
+    </style>
+</head>
+<body class="bg-surface text-on-surface antialiased font-body-md text-body-md min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<header class="bg-surface border-b border-border-subtle sticky top-0 z-50">
+<div class="flex justify-between items-center w-full px-margin-page py-stack-md mx-auto max-w-container-max-width">
+<div class="flex items-center gap-stack-lg">
+<div class="font-headline-lg text-headline-lg font-black text-primary">
+                    wxpost
+                </div>
+<nav class="hidden md:flex gap-stack-md">
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md px-3 py-2 rounded-DEFAULT hover:bg-surface-container-low" href="#">产品</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md px-3 py-2 rounded-DEFAULT hover:bg-surface-container-low" href="#">教程</a>
+<a class="text-on-surface-variant hover:text-primary transition-colors font-body-md text-body-md px-3 py-2 rounded-DEFAULT hover:bg-surface-container-low" href="#">常见问题</a>
+</nav>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="hidden md:flex items-center gap-2 text-primary font-label-bold text-label-bold px-4 py-2 rounded-lg border border-primary hover:bg-primary-fixed transition-colors">
+                    载入示例
+                </button>
+<button class="bg-primary text-on-primary font-label-bold text-label-bold px-4 py-2 rounded-lg hover:bg-[#1e40af] transition-colors shadow-sm">
+                    打开公众号后台
+                </button>
+<div class="flex items-center gap-2 text-on-surface-variant">
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors"><span class="material-symbols-outlined">settings</span></button>
+<button class="p-2 hover:bg-surface-container-low rounded-full transition-colors"><span class="material-symbols-outlined">smart_toy</span></button>
+</div>
+</div>
+</div>
+</header>
+<main class="flex-grow">
+<!-- Hero Section -->
+<section class="w-full max-w-container-max-width mx-auto px-margin-page py-[80px] text-center">
+<h1 class="font-display-lg text-display-lg text-text-primary mb-stack-md">成功案例</h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto mb-stack-lg">
+                探索 wxpost 的 AI 智能排版如何赋能教育、科技、金融等各行业内容创作者，重塑微信图文的阅读体验与品牌专业调性。
+            </p>
+</section>
+<!-- Case Grid Section -->
+<section class="w-full max-w-container-max-width mx-auto px-margin-page pb-[80px]">
+<div class="grid grid-cols-1 md:grid-cols-2 gap-gutter">
+<!-- Case 1: Education -->
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-soft-bloom overflow-hidden hover:shadow-focus-elevated transition-shadow duration-300">
+<div class="p-stack-md border-b border-border-subtle bg-surface-container-lowest flex justify-between items-center">
+<h3 class="font-headline-md text-headline-md text-text-primary">国际教育机构招生简章</h3>
+<span class="bg-primary-fixed-dim text-primary-fixed-dim px-3 py-1 rounded-full font-label-bold text-label-bold bg-opacity-20 text-primary">教育</span>
+</div>
+<div class="p-stack-md grid grid-cols-2 gap-4 bg-surface-container-low">
+<div>
+<div class="text-center font-label-bold text-label-bold text-on-surface-variant mb-2">排版前</div>
+<div class="h-64 bg-surface-variant rounded-DEFAULT overflow-hidden relative">
+<img alt="Mockup of a messy, text-heavy WeChat article before formatting, showing dense paragraphs without clear hierarchy on a mobile screen." class="w-full h-full object-cover opacity-70 grayscale" data-alt="A smartphone displaying a dense, unformatted block of Chinese text, resembling a poorly designed mobile article. The screen shows no visual hierarchy, generic fonts, and an overwhelming amount of information crammed together, creating a cluttered, utilitarian aesthetic typical of raw document drafts." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAOzaF9q2q0PmUSK3c1G6816gqt5pvw4KldtCf27CdZTPD2Cjw8S5TmIaEu0sMQXbQRJlm8yN6BxJ9T8C5bN2B2D1krh9IOu7GvG0EzIZIplIdlKQ9R2agjXvckkygKJvzcfOu1fTjjc3bwWNTeZAsglheOLe0FTM62t7IvpCYcLyxzdSQn35UtgH-vfsZG1QuOha_0X2ZoCttE3qhtgufBESRH6_fPqopjqgeOqQ27q6Of3118EnyyD7yJXl9sDmUS15aw0QqnPN7u"/>
+</div>
+</div>
+<div>
+<div class="text-center font-label-bold text-label-bold text-primary mb-2">wxpost 智能排版后</div>
+<div class="h-64 bg-surface-card rounded-DEFAULT overflow-hidden border border-border-subtle shadow-sm relative">
+<img alt="Mockup of a beautifully formatted WeChat article for an educational institution, showing clear headings, elegant spacing, and professional color accents on a mobile screen." class="w-full h-full object-cover" data-alt="A premium smartphone displaying a highly polished, professional Chinese mobile article about education. The layout features elegant typography, generous whitespace, structured bullet points, and sophisticated corporate blue accent colors. The design communicates authority, clarity, and modern SaaS aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBSTOu-C7IsXFjOUBmV7c2AMwG-6j24CoM_tIWfvClyMwxcdt3FI73K7r-9GVV2d0xq-wURs6HZWWZ7a4fqYP7VtoBQ6BOMPVgt7CCqRLstp7wiEZRI29qPyzxsRipyK88YQybMcirQdH6X5Oeu5enku839VEj_kOLdtb-Uhk4Dq5RPGcB2f6HzYAluI5Zk9VqelYgGpEjtdqhZmecCXSZBoHCmceTWgbU2W0ZVPQEqufIEslwzSFwBeMhsw3qmtb60uceWSb2wZnHB"/>
+</div>
+</div>
+</div>
+</div>
+<!-- Case 2: Tech -->
+<div class="bg-surface-card rounded-xl border border-border-subtle shadow-soft-bloom overflow-hidden hover:shadow-focus-elevated transition-shadow duration-300">
+<div class="p-stack-md border-b border-border-subtle bg-surface-container-lowest flex justify-between items-center">
+<h3 class="font-headline-md text-headline-md text-text-primary">科技公司产品发布会回顾</h3>
+<span class="bg-secondary-container text-on-secondary-container px-3 py-1 rounded-full font-label-bold text-label-bold bg-opacity-50 text-secondary">科技</span>
+</div>
+<div class="p-stack-md grid grid-cols-2 gap-4 bg-surface-container-low">
+<div>
+<div class="text-center font-label-bold text-label-bold text-on-surface-variant mb-2">排版前</div>
+<div class="h-64 bg-surface-variant rounded-DEFAULT overflow-hidden relative">
+<img alt="Messy tech article mockup" class="w-full h-full object-cover opacity-70 grayscale" data-alt="A messy, disorganized digital document displayed on a mobile screen, featuring raw text and awkwardly placed images typical of a quick draft about technology. The layout lacks structure, styling, and alignment, presenting a raw, unrefined visual state." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAb38Rv5AlAPhdvZ3P4Ellf0oPC-u6LNo5nRj_Uxav2Hav1NEEgVFBiE7zrRvMwaMgS2pNVg19QwrvzHiLxwSpe7ddJDUUXPXWmEeZ7IwVEsCPtgNXA_Fwozsnljyc7gO_N_PH4Z5XTkueXxDqGjIOxHajqVhrcARFPMkIkmsrzDwt6tPqfTPVH6-Vdbn6S03etmF6EEiJ8pEncRYhUwKgtBaZf2wTifxURkPoPYRyA8eWKCqmFkDOOMt6lundMZkEDp6bh7BlFwVXM"/>
+</div>
+</div>
+<div>
+<div class="text-center font-label-bold text-label-bold text-primary mb-2">wxpost 智能排版后</div>
+<div class="h-64 bg-surface-card rounded-DEFAULT overflow-hidden border border-border-subtle shadow-sm relative">
+<img alt="Sleek tech article mockup" class="w-full h-full object-cover" data-alt="A sleek, futuristic mobile article layout for a technology product launch. The design incorporates clean lines, subtle tech-cyan accents, modern sans-serif typography, and perfectly aligned tech product imagery. The overall feel is cutting-edge, minimalist, and highly professional, fitting a high-end tech brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6ja7HSCJmVxAPwnMZt4Im0C4cJKf9HyY2V6j6MnsKt0oDfUw5PFzIF-EQtxDSsek2CuznS_V-SGdgn0cUmyiQCdLq46e-2p0VbS_HR_722su0GdBjEFX979zFGvQTfAP-A5qiuk9ZwCve5wXRuw6nC-9OgkNcOQDzllLCjpxiAf1XQXIfCsJ8qxVevLSz-GoVVG6TtEXuPgRIJ2UbzSpdAM738H0jHgu-el_iwErnkrCHeCXlF-mffXEw8d_7gbNWCatFrNcG40Tx"/>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Industry Solutions Section -->
+<section class="bg-surface-container-low py-[80px]">
+<div class="w-full max-w-container-max-width mx-auto px-margin-page">
+<div class="text-center mb-stack-lg">
+<h2 class="font-headline-lg text-headline-lg text-text-primary">满足不同场景的排版需求</h2>
+</div>
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Solution 1 -->
+<div class="bg-surface-card p-stack-lg rounded-xl border border-border-subtle shadow-soft-bloom text-center">
+<div class="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center mx-auto mb-stack-md text-primary">
+<span class="material-symbols-outlined text-3xl icon-fill">school</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-text-primary mb-2">教育机构</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">统一学术规范与品牌视觉，让课程介绍、招生简章呈现严谨专业的机构形象。</p>
+</div>
+<!-- Solution 2 -->
+<div class="bg-surface-card p-stack-lg rounded-xl border border-border-subtle shadow-soft-bloom text-center">
+<div class="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center mx-auto mb-stack-md text-primary">
+<span class="material-symbols-outlined text-3xl icon-fill">person_edit</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-text-primary mb-2">个人创作者</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">告别繁琐的样式调整，将精力回归内容创作本身，一键生成具有个人风格的精致排版。</p>
+</div>
+<!-- Solution 3 -->
+<div class="bg-surface-card p-stack-lg rounded-xl border border-border-subtle shadow-soft-bloom text-center">
+<div class="w-16 h-16 bg-primary-fixed rounded-full flex items-center justify-center mx-auto mb-stack-md text-primary">
+<span class="material-symbols-outlined text-3xl icon-fill">business_center</span>
+</div>
+<h4 class="font-headline-md text-headline-md text-text-primary mb-2">企业公关</h4>
+<p class="font-body-md text-body-md text-on-surface-variant">确保企业对外发声的每一篇推文都符合 Corporate Modern 调性，展现极致的商业质感。</p>
+</div>
+</div>
+</div>
+</section>
+<!-- CTA Section -->
+<section class="w-full max-w-container-max-width mx-auto px-margin-page py-[80px] text-center">
+<h2 class="font-display-lg text-display-lg text-text-primary mb-stack-md">准备好提升您的公众号质感了吗？</h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant mb-stack-lg">立即体验 wxpost AI 智能排版，让您的每一篇内容都展现专业风采。</p>
+<button class="bg-primary text-on-primary font-headline-md text-headline-md px-8 py-4 rounded-lg hover:bg-primary-container hover:shadow-focus-elevated transition-all duration-200">
+                立即体验智能排版
+            </button>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface border-t border-border-subtle full-width py-stack-lg mt-auto">
+<div class="flex flex-col items-center justify-center gap-stack-md w-full px-margin-page max-w-container-max-width mx-auto">
+<div class="font-headline-md text-headline-md text-on-surface">
+                wxpost
+            </div>
+<nav class="flex gap-stack-md">
+<a class="text-on-secondary-container font-body-md text-body-md hover:text-primary transition-colors" href="#">关于我们</a>
+<a class="text-on-secondary-container font-body-md text-body-md hover:text-primary transition-colors" href="#">使用协议</a>
+<a class="text-on-secondary-container font-body-md text-body-md hover:text-primary transition-colors" href="#">隐私政策</a>
+<a class="text-on-secondary-container font-body-md text-body-md hover:text-primary transition-colors" href="#">联系我们</a>
+</nav>
+<div class="text-on-surface-variant font-body-md text-body-md mt-stack-sm">
+                © 2024 wxpost AI. All rights reserved.
+            </div>
+</div>
+</footer>
+</body></html>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>AI赋能内容排版 - wxpost</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "outline": "#757684",
+                        "on-secondary-container": "#596373",
+                        "surface-card": "#FFFFFF",
+                        "background": "#f8f9fb",
+                        "on-error": "#ffffff",
+                        "tertiary-container": "#005362",
+                        "tertiary": "#003a46",
+                        "on-primary-container": "#a8b8ff",
+                        "tertiary-fixed-dim": "#4cd7f6",
+                        "on-primary-fixed-variant": "#173bab",
+                        "border-subtle": "#E5E7EB",
+                        "surface-container-lowest": "#ffffff",
+                        "secondary": "#555f6f",
+                        "surface-container": "#edeef0",
+                        "secondary-container": "#d6e0f3",
+                        "on-primary-fixed": "#001453",
+                        "surface-tint": "#3755c3",
+                        "on-primary": "#ffffff",
+                        "surface-bright": "#f8f9fb",
+                        "primary": "#00288e",
+                        "error-container": "#ffdad6",
+                        "tertiary-fixed": "#acedff",
+                        "surface-container-highest": "#e1e2e4",
+                        "on-background": "#191c1e",
+                        "surface-variant": "#e1e2e4",
+                        "on-tertiary-fixed-variant": "#004e5c",
+                        "on-secondary": "#ffffff",
+                        "inverse-on-surface": "#f0f1f3",
+                        "inverse-surface": "#2e3132",
+                        "outline-variant": "#c4c5d5",
+                        "on-secondary-fixed": "#121c2a",
+                        "surface-container-high": "#e7e8ea",
+                        "surface": "#f8f9fb",
+                        "text-primary": "#111827",
+                        "secondary-fixed-dim": "#bdc7d9",
+                        "primary-container": "#1e40af",
+                        "on-error-container": "#93000a",
+                        "on-tertiary-fixed": "#001f26",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "surface-dim": "#d9dadc",
+                        "inverse-primary": "#b8c4ff",
+                        "primary-fixed": "#dde1ff",
+                        "on-tertiary-container": "#3cccea",
+                        "surface-container-low": "#f3f4f6",
+                        "on-surface": "#191c1e",
+                        "on-surface-variant": "#444653",
+                        "secondary-fixed": "#d9e3f6",
+                        "on-secondary-fixed-variant": "#3d4756",
+                        "primary-fixed-dim": "#b8c4ff",
+                        "text-secondary": "#4B5563"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.25rem",
+                        "lg": "0.5rem",
+                        "xl": "0.75rem",
+                        "full": "9999px"
+                    },
+                    "spacing": {
+                        "stack-sm": "8px",
+                        "stack-lg": "32px",
+                        "margin-page": "40px",
+                        "stack-md": "16px",
+                        "gutter": "24px",
+                        "container-max-width": "1280px",
+                        "unit": "4px"
+                    },
+                    "fontFamily": {
+                        "headline-lg-mobile": ["Inter"],
+                        "display-lg": ["Inter"],
+                        "body-md": ["Inter"],
+                        "headline-md": ["Inter"],
+                        "headline-lg": ["Inter"],
+                        "label-bold": ["Inter"],
+                        "body-lg": ["Inter"]
+                    },
+                    "fontSize": {
+                        "headline-lg-mobile": ["24px", { "lineHeight": "32px", "fontWeight": "600" }],
+                        "display-lg": ["36px", { "lineHeight": "44px", "letterSpacing": "-0.02em", "fontWeight": "700" }],
+                        "body-md": ["14px", { "lineHeight": "20px", "fontWeight": "400" }],
+                        "headline-md": ["20px", { "lineHeight": "28px", "fontWeight": "600" }],
+                        "headline-lg": ["28px", { "lineHeight": "36px", "letterSpacing": "-0.01em", "fontWeight": "600" }],
+                        "label-bold": ["12px", { "lineHeight": "16px", "letterSpacing": "0.05em", "fontWeight": "600" }],
+                        "body-lg": ["16px", { "lineHeight": "24px", "fontWeight": "400" }]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f8f9fb; }
+    </style>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+<!-- TopNavBar -->
+<nav class="bg-surface dark:bg-inverse-surface docked full-width top-0 border-b border-border-subtle dark:border-outline-variant flat no shadows z-50">
+<div class="flex justify-between items-center w-full px-margin-page py-stack-md mx-auto max-w-container-max-width">
+<div class="flex items-center gap-gutter">
+<a class="font-headline-lg text-headline-lg font-black text-primary dark:text-inverse-primary" href="#">
+                    wxpost
+                </a>
+<div class="hidden md:flex gap-stack-md">
+<a class="text-primary dark:text-primary-fixed font-bold border-b-2 border-primary pb-1" href="#">产品</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-colors px-2 py-1 rounded" href="#">教程</a>
+<a class="text-on-surface-variant dark:text-surface-variant hover:text-primary hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-colors px-2 py-1 rounded" href="#">常见问题</a>
+</div>
+</div>
+<div class="flex items-center gap-stack-md">
+<button class="text-primary dark:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-colors p-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="settings">settings</span>
+</button>
+<button class="text-primary dark:text-inverse-primary hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-colors p-2 rounded-full">
+<span class="material-symbols-outlined" data-icon="smart_toy">smart_toy</span>
+</button>
+<button class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant hover:bg-surface-container-low dark:hover:bg-on-surface-variant transition-colors px-4 py-2 rounded">
+                    载入示例
+                </button>
+<button class="bg-primary text-on-primary font-body-md text-body-md px-4 py-2 rounded-DEFAULT hover:bg-surface-tint transition-colors shadow-sm">
+                    打开公众号后台
+                </button>
+</div>
+</div>
+</nav>
+<!-- Main Content -->
+<main class="flex-grow flex flex-col items-center w-full">
+<!-- Hero Section -->
+<section class="w-full bg-surface-card border-b border-border-subtle py-20 px-margin-page flex flex-col items-center justify-center text-center relative overflow-hidden">
+<div class="absolute inset-0 bg-gradient-to-b from-surface-container-lowest to-surface-container-low opacity-50 z-0"></div>
+<div class="max-w-3xl z-10 space-y-stack-lg">
+<h1 class="font-display-lg text-display-lg text-primary">
+                    AI 赋能内容，让排版回归创作本真
+                </h1>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto">
+                    wxpost 是一款面向微信公众号运营者的 AI 自动排版工具。将文章正文自动转换为适合微信公众号后台粘贴的富媒体排版。强调本地优先、无广告干扰、内容驱动排版。
+                </p>
+<div class="flex justify-center gap-stack-md pt-stack-sm">
+<button class="bg-primary text-on-primary font-headline-md text-headline-md px-8 py-3 rounded-lg hover:bg-surface-tint transition-colors shadow-sm active:shadow-inner active:scale-95 duration-100">
+                        立即开始排版
+                    </button>
+<button class="bg-surface text-primary border border-primary font-headline-md text-headline-md px-8 py-3 rounded-lg hover:bg-surface-container-low transition-colors active:scale-95 duration-100">
+                        查看教程
+                    </button>
+</div>
+</div>
+</section>
+<!-- Features Bento Grid -->
+<section class="w-full max-w-container-max-width px-margin-page py-20">
+<div class="grid grid-cols-1 md:grid-cols-3 gap-gutter">
+<!-- Feature 1 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-lg shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col items-start gap-stack-md relative overflow-hidden">
+<div class="bg-tertiary-fixed-dim text-on-tertiary-fixed p-3 rounded-lg inline-flex items-center justify-center mb-2">
+<span class="material-symbols-outlined" data-icon="psychology" style="font-variation-settings: 'FILL' 1;">psychology</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">AI 智能决策</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex-grow">
+                        AI 决策 + 本地渲染双引擎，自动识别标题、金句、要点与段落层级。
+                    </p>
+</div>
+<!-- Feature 2 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-lg shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col items-start gap-stack-md relative overflow-hidden">
+<div class="bg-secondary-container text-on-secondary-container p-3 rounded-lg inline-flex items-center justify-center mb-2">
+<span class="material-symbols-outlined" data-icon="shield_lock" style="font-variation-settings: 'FILL' 1;">shield_lock</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">本地隐私优先</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex-grow">
+                        自备 API Key，支持 OpenAI、DeepSeek、通义千问等。数据留在本地，安全可控。
+                    </p>
+</div>
+<!-- Feature 3 -->
+<div class="bg-surface-card border border-border-subtle rounded-xl p-stack-lg shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col items-start gap-stack-md relative overflow-hidden">
+<div class="bg-primary-fixed text-on-primary-fixed p-3 rounded-lg inline-flex items-center justify-center mb-2">
+<span class="material-symbols-outlined" data-icon="dashboard_customize" style="font-variation-settings: 'FILL' 1;">dashboard_customize</span>
+</div>
+<h3 class="font-headline-md text-headline-md text-on-surface">多模版支持</h3>
+<p class="font-body-md text-body-md text-on-surface-variant flex-grow">
+                        模板库 + AI 学习参考文章生成自定义模板，整体版式不只是配色。
+                    </p>
+</div>
+</div>
+</section>
+<!-- Advantage Section -->
+<section class="w-full bg-surface-container-low border-y border-border-subtle py-20 px-margin-page flex flex-col items-center justify-center">
+<div class="max-w-4xl text-center space-y-stack-lg">
+<h2 class="font-display-lg text-display-lg text-on-surface">
+                    告别手动调整，一键适配微信公众号
+                </h2>
+<p class="font-body-lg text-body-lg text-on-surface-variant max-w-2xl mx-auto mb-stack-lg">
+                    专为微信公众号排版设计，提供所见即所得的微信兼容预览，复制富文本后可无缝粘贴至官方后台。
+                </p>
+<div class="flex flex-wrap justify-center gap-stack-lg mt-stack-lg">
+<div class="flex items-center gap-2 text-on-surface-variant bg-surface-card px-4 py-2 rounded-full border border-border-subtle shadow-sm">
+<span class="material-symbols-outlined text-primary" data-icon="check_circle">check_circle</span>
+<span class="font-label-bold text-label-bold">微信兼容预览</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant bg-surface-card px-4 py-2 rounded-full border border-border-subtle shadow-sm">
+<span class="material-symbols-outlined text-primary" data-icon="check_circle">check_circle</span>
+<span class="font-label-bold text-label-bold">一键复制富文本</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant bg-surface-card px-4 py-2 rounded-full border border-border-subtle shadow-sm">
+<span class="material-symbols-outlined text-primary" data-icon="check_circle">check_circle</span>
+<span class="font-label-bold text-label-bold">图片排版支持</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant bg-surface-card px-4 py-2 rounded-full border border-border-subtle shadow-sm">
+<span class="material-symbols-outlined text-primary" data-icon="check_circle">check_circle</span>
+<span class="font-label-bold text-label-bold">AI 排版质量评分</span>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- Footer -->
+<footer class="bg-surface dark:bg-inverse-surface full-width py-stack-lg border-t border-border-subtle flat no shadows mt-auto">
+<div class="flex flex-col items-center justify-center gap-stack-md w-full px-margin-page mt-stack-lg max-w-container-max-width mx-auto">
+<div class="font-headline-md text-headline-md text-on-surface">wxpost</div>
+<div class="flex gap-stack-md">
+<a class="font-body-md text-body-md text-on-secondary-container hover:text-primary transition-colors" href="#">关于我们</a>
+<a class="font-body-md text-body-md text-on-secondary-container hover:text-primary transition-colors" href="#">使用协议</a>
+<a class="font-body-md text-body-md text-on-secondary-container hover:text-primary transition-colors" href="#">隐私政策</a>
+<a class="font-body-md text-body-md text-on-secondary-container hover:text-primary transition-colors" href="#">联系我们</a>
+</div>
+<div class="font-body-md text-body-md text-on-surface-variant dark:text-surface-variant mt-stack-sm">
+                © 2024 wxpost AI. All rights reserved.
+            </div>
+</div>
+</footer>
+</body></html>
